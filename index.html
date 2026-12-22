@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>游戏手感图鉴</title>
+<link rel="stylesheet" href="style.css">
+<header>
+ <canvas width="23" height="20" id="logo" aria-hidden="true"></canvas>
+ <strong>游戏手感图鉴</strong><small>GAME FEEL<br>FIELD GUIDE</small>
+ <button id="menu" aria-expanded="false">术语目录 ☰</button>
+ <div class="keys"><span>切换术语</span><button id="prev" aria-label="上一条">←</button><button id="next" aria-label="下一条">→</button></div>
+</header>
+<div class="layout">
+ <aside>
+  <label><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input id="search" type="search" placeholder="搜索术语 / English" aria-label="搜索术语"><kbd>/</kbd></label>
+  <nav></nav>
+ </aside>
+ <main>
+  <div class="heading"><b id="number"></b><span id="group"></span><i></i><span id="count"></span></div>
+  <h1></h1><p id="def"></p>
+  <section>
+   <canvas id="scene" width="384" height="140" role="img"></canvas>
+   <div class="controls"><button id="play"></button><button id="replay" aria-label="重播">↺</button><b id="name"></b><input type="range" id="param"><output></output></div>
+  </section>
+  <p id="example"></p>
+  <article><div><strong>AI Prompt</strong><button id="copy">复制 Prompt</button></div><p id="prompt"></p></article>
+ </main>
+</div>
+<script src="art.js"></script>
+<script src="terms.js"></script>
+<script src="app.js"></script>
+</html>
