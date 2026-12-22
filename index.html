@@ -7,6 +7,7 @@
 <header>
  <canvas width="23" height="20" id="logo" aria-hidden="true"></canvas>
  <strong>游戏手感图鉴</strong><small>GAME FEEL<br>FIELD GUIDE</small>
+ <button id="lang" lang="en">EN</button>
  <button id="menu" aria-expanded="false">术语目录 ☰</button>
  <div class="keys"><span>切换术语</span><button id="prev" aria-label="上一条">←</button><button id="next" aria-label="下一条">→</button></div>
 </header>
@@ -19,8 +20,12 @@
   <div class="heading"><b id="number"></b><span id="group"></span><i></i><span id="count"></span></div>
   <h1></h1><p id="def"></p>
   <section>
-   <canvas id="scene" width="384" height="140" role="img"></canvas>
-   <div class="controls"><button id="play"></button><button id="replay" aria-label="重播">↺</button><b id="name"></b><input type="range" id="param"><output></output></div>
+   <div class="pair">
+    <figure><figcaption><b>A</b><span id="base"></span><strong id="fixed"></strong></figcaption><canvas id="reference" width="384" height="140" role="img"></canvas></figure>
+    <figure><figcaption><b>B</b><span id="variant"></span><output for="param"></output></figcaption><canvas id="scene" width="384" height="140" role="img"></canvas></figure>
+   </div>
+   <div class="controls"><button id="play"></button><button id="replay" aria-label="重播">↺</button><button id="speed">1×</button><input type="range" min="0" max="2999" id="time" value="0"><time></time></div>
+   <div class="tune"><label for="param" id="name"></label><input type="range" id="param"><strong id="value"></strong></div>
   </section>
   <p id="example"></p>
   <article><div><strong>AI Prompt</strong><button id="copy">复制 Prompt</button></div><p id="prompt"></p></article>
@@ -28,5 +33,8 @@
 </div>
 <script src="art.js"></script>
 <script src="terms.js"></script>
+<script src="movement.js"></script>
+<script src="combat.js"></script>
+<script src="feedback.js"></script>
 <script src="app.js"></script>
 </html>

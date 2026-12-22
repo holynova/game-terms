@@ -1,16 +1,33 @@
-# 游戏手感图鉴
+# 游戏手感图鉴 · Game Feel Field Guide
 
-用浏览器打开 [index.html](index.html)。网页离线运行，无需安装依赖。
+用浏览器打开 [index.html](index.html)。50 个词条都能离线运行。右上角的 **EN** 切换到英文，浏览器允许本地存储时会记住选择。
 
-## 试试土狼时间
+## 比较命中停顿
 
-1. 搜索 `Coyote`，打开对应词条。
-2. 把时间调到最短，观察角色离开平台后再起跳的结果。
-3. 增大时间，重播相同的动作。留意角色离开边缘后，跳跃输入还能生效多久。
-4. 复制 Prompt，交给编程助手，在自己的项目里复现这项机制。
+1. 打开[命中停顿](index.html#hitstop)。A 在命中后立即击退，B 先停 160 毫秒。
+2. 点击 **1×** 切到半速，再点一次切到四分之一速。点 **↺** 同步重播。
+3. 拖动进度条到 1.12 秒。A 的怪物已经离开接触点，B 的怪物还在原地。
+4. 把 B 的冻结时长改为 0 毫秒。两边的画面现在应该一致。
+5. 调到想要的数值，点击 **复制 Prompt**。提示词会带上 B 的当前参数。
 
-浏览器地址中的 `#coyote` 会定位到这个词条。给别人发送离线版时，保留整个目录。
+用中英文搜索术语，或按左右方向键浏览。A 保留固定基准。可变跳高等词条会用短按与长按作比较。
 
-## 添加术语
+## Compare hit stop
 
-在 [terms.js](terms.js) 中按已有条目添加一个唯一的英文 ID、中英文名称、分类、解释、例子、提示词和演示。用同一段动作测试参数两端的差异，再检查刷新后的词条和复制内容。
+Open [index.html](index.html) in a browser and select **EN**. All 50 entries work offline.
+
+1. Search for **Hit Stop**. A applies knockback immediately. B freezes both fighters for 160 ms.
+2. Click **1×** to slow playback to half speed. Click again for quarter speed. Use **↺** to replay both scenes.
+3. Scrub to 1.12 seconds. The enemy in A has moved away. The enemy in B is still at the point of impact.
+4. Set the freeze time to zero to match A. Choose a new value and select **Copy prompt** to use it in your project.
+
+## 验证与扩展
+
+测试用例在 [verify.cjs](verify.cjs)。安装 Chrome 后，在项目目录运行以下命令。网页本身不需要这些依赖。
+
+```sh
+pnpm add -D playwright
+node verify.cjs
+```
+
+参照 [terms.js](terms.js) 的 entry 调用添加术语。中英文文本按中文、英文排列，提示词中的 $ 代表 B 的实时值。参数依次为最小值、最大值、步长、默认值、单位和基准值。绘制函数接收同一轮回放中的秒数和参数值。两次绘制互相独立，避免在绘制函数中积累状态。
