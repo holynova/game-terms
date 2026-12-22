@@ -140,3 +140,7 @@ figcaption strong,output,#value,time{width:auto;margin-left:auto;font:600 14px/1
  h1{font-size:34px;margin:5px 0}
  section{margin-top:10px}
 }
+#category{width:100%;margin:9px 0 0;padding:8px 9px;font-family:inherit;font-size:14px;font-weight:600;color:inherit;background:#eeecdf;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+#category:focus-visible{outline:2px solid var(--red)}
+html:lang(en) nav h3{letter-spacing:.8px}
+@media(max-width:460px){html:lang(en) #group{max-width:38%;letter-spacing:0;line-height:1.25}}

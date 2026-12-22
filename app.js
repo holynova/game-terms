@@ -12,12 +12,24 @@ backdrop.height=140
 landscape()
 backdrop.getContext('2d').drawImage(ctx.canvas,0,0)
 
+const category=$('#category')
+const contexts={
+ '射击与枪械':['射击游戏','a shooter','FPS TPS 枪战 枪械'],
+ '地图与关卡':['多人对战地图','a multiplayer map','关卡 战术 地图设计 level design'],
+ '策略与塔防':['策略游戏','a strategy game','RTS TD 即时战略'],
+ '回合制与卡牌':['回合制卡牌游戏','a turn-based card game','deckbuilding 构筑 回合制']
+}
+const categories=[...new Set(terms.map(term=>term.category))]
+function inCategory(term){
+ return !category.value||term.category[0]===category.value
+}
 function list(){
  nav.replaceChildren()
  const query=search.value.trim().toLowerCase()
  let group=''
  terms.forEach((term,i)=>{
-  if(![...term.name,...term.category,...term.definition].join(' ').toLowerCase().includes(query))return
+  if(!inCategory(term))return
+  if(![...term.name,...term.category,...term.definition,contexts[term.category[0]]?.[2]].join(' ').toLowerCase().includes(query))return
   if(group!==term.category[lang]){
    group=term.category[lang]
    const title=document.createElement('h3')
@@ -30,9 +42,11 @@ function list(){
   a.setAttribute('aria-current',String(active===term))
   nav.append(a)
  })
- if(!nav.children.length)nav.textContent=tr('暂无匹配，试试「跳跃」','Nothing found. Try “jump”.')
+ if(!nav.children.length)nav.textContent=category.value
+  ?tr('当前分类没有匹配项，试试全部分类。','No matches here. Try all categories.')
+  :tr('暂无匹配，试试「跳跃」','Nothing found. Try “jump”.')
  const current=nav.querySelector('[aria-current=true]')
- if(current&&!query)nav.scrollTop=current.offsetTop-nav.clientHeight/2
+ nav.scrollTop=current&&!query?current.offsetTop-nav.clientHeight/2:0
 }
 const melee=[42,0,280,120]
 const framing={
@@ -56,7 +70,7 @@ function frameScene(){
  const [left,top,width,height]=framing[active.id]||[0,0,384,140]
  const human=active.category===fight||active.category===combat||
   ['damage-numbers','chip-bar','shake','zoom','vignette'].includes(active.id)
- const scale=human?4:1
+ const scale=contexts[active.category[0]]?3:human?4:1
  viewport={left,top,width,height,scale}
  ctx.canvas.width=384*scale
  ctx.canvas.height=140*scale
@@ -97,8 +111,9 @@ function update(){
  label('#reference',active.name[lang]+' A · '+$('#base').textContent+' '+$('#fixed').textContent)
  label('#scene',single?active.name[lang]+' '+value:active.name[lang]+' B · '+$('#variant').textContent+' '+value)
  const instruction=active.prompt[lang].replace('$',value)
- $('#prompt').textContent=tr('帮我在 2D 横版游戏里实现「'+active.name[0]+'」。'+instruction+' 请提供核心代码以及方便微调的参数。',
- 'Help me build '+active.name[1]+' for a 2D platformer. '+instruction+' Share the core code along with adjustable parameters.')
+ const genre=contexts[active.category[0]]||['2D 横版游戏','a 2D platformer']
+ $('#prompt').textContent=tr('帮我在'+genre[0]+'里实现「'+active.name[0]+'」。'+instruction+' 请提供核心代码以及方便微调的参数。',
+ 'Help me build '+active.name[1]+' for '+genre[1]+'. '+instruction+' Share the core code along with adjustable parameters.')
  clearTimeout(notice)
  copy.textContent=tr('复制 Prompt','Copy prompt')
  render()
@@ -115,6 +130,14 @@ function localize(){
  $('.keys span').textContent=tr('切换术语','Browse')
  search.placeholder=tr('搜术语，支持英文','Search any term')
  label('#search',search.placeholder)
+ const selected=category.value
+ label('#category',tr('筛选分类','Filter by category'))
+ category.replaceChildren(new Option(tr('全部分类','All categories')+' · '+terms.length,''))
+ for(const group of categories){
+  const size=terms.filter(term=>term.category===group).length
+  category.add(new Option(group[lang]+' · '+size,group[0]))
+ }
+ category.value=selected
  label('#prev',tr('上一条','Previous term'))
  label('#next',tr('下一条','Next term'))
  $('#compare span').textContent=tr('对比','Compare')
@@ -132,6 +155,7 @@ function localize(){
 }
 function select(){
  active=terms.find(x=>'#'+x.id===location.hash)||terms[0]
+ if(!inCategory(active))category.value=''
  frameScene()
  const i=num(terms.indexOf(active)+1)
  $('#number').textContent='NO. '+i
@@ -145,7 +169,8 @@ function select(){
  localize()
 }
 function stepBy(n){
- location.hash=terms[(terms.indexOf(active)+terms.length+n)%terms.length].id
+ const choices=terms.filter(inCategory)
+ location.hash=choices[(choices.indexOf(active)+choices.length+n)%choices.length].id
 }
 function toggleMenu(show){
  $('aside').classList.toggle('open',show)
@@ -169,13 +194,18 @@ nav.onclick=e=>{
  toggleMenu(false)
  if(link.hash===location.hash){search.value='';list()}
 }
+category.onchange=()=>{
+ if(category.value)search.value=''
+ list()
+ if(!inCategory(active))location.hash=terms.find(inCategory).id
+}
 search.oninput=list
 window.onhashchange=select
 $('#prev').onclick=()=>stepBy(-1)
 $('#next').onclick=()=>stepBy(1)
 window.onkeydown=e=>{
  if(e.key==='Escape'){toggleMenu(false);search.blur()}
- if(e.target.tagName==='INPUT')return
+ if(e.target.matches('input,select'))return
  if(e.key==='/'){e.preventDefault();toggleMenu(true);search.focus()}
  if(e.key==='ArrowLeft')stepBy(-1)
  if(e.key==='ArrowRight')stepBy(1)

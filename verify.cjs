@@ -15,7 +15,7 @@ async function test(browser,width){
  await p.goto(url+'#hitstop')
  assert.deepEqual(errors,[])
  const ids=await p.locator('nav a').evaluateAll(links=>links.map(link=>link.hash))
- assert.equal(new Set(ids).size,50)
+ assert.equal(new Set(ids).size,75)
  assert.equal(await p.getByRole('switch').getAttribute('aria-checked'),'true')
  await p.click('#compare')
  assert.equal(await p.locator('#reference').isVisible(),false)
@@ -89,6 +89,38 @@ async function test(browser,width){
    await inspect(true)
    el('#lang').click()
    if(desktop){
+    // Collect the readouts drawn for B, including frames between successive hits.
+    const readouts=(ms,v)=>{
+     const result=[],original=ctx.fillText
+     try{
+      ctx.fillText=function(text,...args){
+       result.push(String(text))
+       original.call(this,text,...args)
+      }
+      set(input,v)
+      result.length=0
+      set(timeline,ms)
+      return result.slice(result.length/2)
+     }finally{
+      ctx.fillText=original
+      set(input,start)
+     }
+    }
+    if(location.hash==='#ttk'){
+     for(const [ms,rpm,hp,duration] of [[500,600,75,0],[799,600,25,299],[800,600,0,300],[800,300,50,300],[1100,300,0,600],[2250,120,0,1500]]){
+      const shown=readouts(ms,rpm)
+      if(!shown.includes(hp+' HP')||!shown.includes(duration+' ms'))issues.push([ms,rpm,shown])
+     }
+    }
+    if(location.hash==='#chokepoint'){
+     for(const lanes of [1,2,3,4])if(!readouts(2950,lanes).includes('已过桥 6/6'))issues.push('bridge queue '+lanes)
+    }
+    if(location.hash==='#capture'){
+     for(const [ms,percent] of [[1000,50],[1600,50],[1900,60],[2700,100]]){
+      if(!readouts(ms,2000).includes(percent+'%'))issues.push('capture '+ms)
+     }
+    }
+    if(location.hash==='#hand-limit'&&!readouts(2500,3).includes('弃牌  2'))issues.push('hand overflow')
     if(location.hash==='#recovery'){
      for(const ms of [0,770,1000,1070,1520,2700]){
       set(timeline,ms)
@@ -135,8 +167,32 @@ async function test(browser,width){
   if(problems.length)errors.push([hash,...problems])
  }
  assert.deepEqual(errors,[])
- assert.equal(new Set(names).size,50)
+ assert.equal(new Set(names).size,75)
+ const groups=[
+  ['射击与枪械','ttk',6],['地图与关卡','chokepoint',8],
+  ['策略与塔防','fog-of-war',6],['回合制与卡牌','draw',5]
+ ]
+ for(const [group,first,size] of groups){
+  if(width<700)await p.click('#menu')
+  await p.selectOption('#category',group)
+  await p.waitForSelector('nav a[href="#'+first+'"][aria-current=true]',{state:'attached'})
+  assert.equal(await p.locator('nav a').count(),size)
+  assert.doesNotMatch(await p.innerText('#prompt'),/横版/)
+  await p.click('#prev')
+  await p.waitForFunction(first=>location.hash!=='#'+first,first)
+  assert.equal(await p.innerText('#group'),group)
+  await p.click('#lang')
+  assert.equal(await p.inputValue('#category'),group)
+  assert.doesNotMatch(await p.innerText('#prompt'),/platformer/)
+  await p.click('#lang')
+ }
  if(width<700)await p.click('#menu')
+ await p.selectOption('#category','')
+ await p.fill('#search','TTK')
+ assert.ok(await p.locator('nav a[href="#ttk"]').count())
+ await p.fill('#search','地图')
+ assert.ok(await p.locator('nav a[href="#chokepoint"]').count())
+ await p.fill('#search','')
  await p.fill('#search','Hit Stop')
  await p.click('nav a[href="#hitstop"]')
  await p.waitForSelector('nav a[href="#hitstop"][aria-current=true]',{state:'attached'})

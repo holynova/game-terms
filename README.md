@@ -1,6 +1,15 @@
 # 游戏手感图鉴 · Game Feel Field Guide
 
-这是一份面向新手的游戏手感交互图鉴，内置 50 个常见术语的动态演示，方便你直观看出参数改动怎样影响动作反馈。你可以直接访问[在线体验](https://holynova.github.io/game-terms/)，或者用浏览器打开本地的 [index.html](index.html)，所有词条都支持离线运行。
+这是一份面向新手的游戏手感交互图鉴，内置 75 个常见术语的动态演示，方便你直观看出参数改动怎样影响动作反馈。你可以直接访问[在线体验](https://holynova.github.io/game-terms/)，或者用浏览器打开本地的 [index.html](index.html)，所有词条都支持离线运行。
+
+## 先试四种玩法
+
+在搜索框下方选择分类。左右箭头会在当前分类内循环，选择「全部分类」可恢复完整目录。每个词条都支持双语、慢放和参数化提示词。
+
+- **射击与枪械** · [击杀时间 TTK](index.html#ttk)。100 点生命，每发打掉 25 点。第一发命中时开始计时，第四发击倒目标，中间只有三个射击间隔。每分钟 300 发需要 600 毫秒，600 发需要 300 毫秒。
+- **地图与关卡** · [瓶颈点](index.html#chokepoint)、[视线](index.html#sightline)和[绕侧](index.html#flank)。观察地形怎样影响通行和交火。
+- **策略与塔防** · [战争迷雾](index.html#fog-of-war)和[防御塔射程](index.html#tower-range)。对比侦察信息和火力覆盖。
+- **回合制与卡牌** · [手牌上限](index.html#hand-limit)。同样抽五张牌，手牌上限从五张变成三张时，最后两张会进入弃牌堆。
 
 ## 基本操作
 
@@ -26,7 +35,9 @@
 
 ## English Guide
 
-This guide turns 50 game feel terms into interactive visual demos so beginners can see how timing and tuning shape motion. Try the [Live Demo](https://holynova.github.io/game-terms/) or open [index.html](index.html) locally in a browser, then select **EN**. All 50 entries run offline.
+This guide turns 75 game feel terms into interactive visual demos so beginners can see how timing and tuning shape motion. Try the [Live Demo](https://holynova.github.io/game-terms/) or open [index.html](index.html) locally in a browser, then select **EN**. All 75 entries run offline.
+
+Use the category menu to browse [shooters](index.html#ttk), [map design](index.html#chokepoint), [strategy and tower defense](index.html#fog-of-war), or [turn-based card games](index.html#hand-limit). The arrow buttons cycle through the selected category. For time to kill, count the gaps between hits. Four hits at 600 rounds per minute take three intervals of 100 ms, measured from the first hit.
 
 View A sits at the top as a fixed baseline, and the slider below lets you tune view B. Turn off **Compare** whenever you want a single view without losing your place. Reload the page to restore both views.
 
