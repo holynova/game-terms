@@ -1,45 +1,51 @@
 # 游戏手感图鉴 · Game Feel Field Guide
 
-用浏览器打开 [index.html](index.html)。50 个词条都能离线运行。右上角的 **EN** 切换到英文，浏览器允许本地存储时会记住选择。
+这是一份面向新手的游戏手感交互图鉴，内置 50 个常见术语的动态演示，方便你直观看出参数改动怎样影响动作反馈。你可以直接访问[在线体验](https://holynova.github.io/game-terms/)，或者用浏览器打开本地的 [index.html](index.html)，所有词条都支持离线运行。
 
-默认上下同步播放，A 在上方显示固定基准，B 在下方显示可调参数。关闭 **对比** 只看 B，切换词条时保留这个选择。刷新页面后恢复对比。近战词条拉近镜头，击退镜头保留落点，跳跃词条保留运动轨迹。
+## 基本操作
 
-## 看懂重锤的前摇与后摇
+打开页面后，上下两格画面会同步播放。上方 A 格用来当固定参照，想试不同手感时可以拖动下方 B 格的滑块。要是想单独看 B 格的效果，关掉 **对比** 按钮即可，接着切去别的词条也会沿用这个视图，刷新页面后才会回到双格模式。点右上角的 **EN** 可以切换为英文，只要浏览器允许本地存储，下次打开就会自动记住语言偏好。
 
-红披风骑士双脚站定，双手握锤。锤面接触角兽时，观察它的头、下颌和前爪。打开[攻击前摇](index.html#windup)，比较两名战士同时出招后，哪一边先完成提锤和下砸。打开[攻击后摇](index.html#recovery)，把进度拖到 1.5 秒。两边都在 1 秒时命中，A 已恢复架势，B 仍在卸力和回收重锤。
+找词条时可以直接输入中英文关键词搜索，也可以按键盘的左右方向键顺着翻。画面镜头会根据词条类型自动调整。近战演示会拉近距离方便看清出招，击退场景会留出完整的落点范围，跳跃类则会把运动轨迹留在画面里。遇到可变跳高这类和按键时长有关的词条，上下两格会改成短按与长按的对照，A 格依然保持固定基准。
 
-[视差滚动](index.html#parallax)用同速卷动对比多层景深。以地面为参照，观察远山、两层林线、近树和脚下灌木的相对速度。
+## 看懂动作节奏与景深
 
-## 比较命中停顿
+以挥锤为例，穿红披风的骑士站稳双脚，两手握锤出击。你可以盯住锤面碰到角兽的那一刻，观察它的头部、下颌和前爪怎样给出反应。点开[攻击前摇](index.html#windup)，能直观看出两名战士同时起手后，谁先把重锤举起并砸下去。再切到[攻击后摇](index.html#recovery)把进度拖到 1.5 秒，双方都在 1 秒整命中目标，此时 A 已经站回架势，B 却还在卸力并往回拉重锤。
 
-1. 打开[命中停顿](index.html#hitstop)。A 在命中后立即击退，B 先停 160 毫秒。
-2. 点击 **1×** 切到半速，再点一次切到四分之一速。点 **↺** 同步重播。
-3. 拖动进度条到 1.12 秒。A 的怪物已经离开接触点，B 的怪物还在原地。
-4. 把 B 的冻结时长改为 0 毫秒。两边的画面现在应该一致。
-5. 调到想要的数值，点击 **复制 Prompt**。提示词会带上 B 的当前参数。
+想看多层背景的速度差，可以打开[视差滚动](index.html#parallax)。A 中的景物同速横移，B 中各层以不同的速度移动，拿脚下的地面当参照，就能清楚分辨远山、两层林线、近树和脚边灌木各自移动得有多快。
 
-用中英文搜索术语，或按左右方向键浏览。A 保留固定基准。可变跳高等词条会用短按与长按作比较。
+## 动手做一次参数实验
 
-## Compare hit stop
+用[命中停顿](index.html#hitstop)可以完整体验一次调参与导出。
 
-The top view shows the baseline. Adjust the lower view with the slider. Turn off **Compare** for a single view without losing your place. Reloading the page restores both views.
+1. 打开[命中停顿](index.html#hitstop)。命中后 A 会立刻把对手击退，B 则会先定住 160 毫秒。
+2. 点一下 **1×** 切到半速，再点一次切到四分之一速，方便细看撞击瞬间。点 **↺** 可以让两格画面同步重播。
+3. 把进度条拖到 1.12 秒停住。此时 A 里的怪物已经离开接触点，B 那边的怪物还停在原地。
+4. 把 B 的冻结时长改成 0 毫秒，确认上下两边的动作完全一致。
+5. 调到顺手的数值后点击 **复制 Prompt**，复制出来的提示词会自动带上 B 当前的参数值。
 
-Open [index.html](index.html) in a browser and select **EN**. All 50 entries work offline.
+## English Guide
 
-1. Search for **Hit Stop**. A applies knockback immediately. B freezes both fighters for 160 ms.
-2. Click **1×** to slow playback to half speed. Click again for quarter speed. Use **↺** to replay both scenes.
-3. Scrub to 1.12 seconds. The enemy in A has moved away. The enemy in B is still at the point of impact.
-4. Set the freeze time to zero to match A. Choose a new value and select **Copy prompt** to use it in your project.
+This guide turns 50 game feel terms into interactive visual demos so beginners can see how timing and tuning shape motion. Try the [Live Demo](https://holynova.github.io/game-terms/) or open [index.html](index.html) locally in a browser, then select **EN**. All 50 entries run offline.
 
-Compare [windup](index.html#windup) before impact and [recovery](index.html#recovery) after it. At 1.5 seconds, the short recovery is over while the slower fighter is still bringing the hammer back to guard. In [parallax](index.html#parallax), watch the snow peaks, forest and foreground brush move relative to the ground.
+View A sits at the top as a fixed baseline, and the slider below lets you tune view B. Turn off **Compare** whenever you want a single view without losing your place. Reload the page to restore both views.
 
-## 验证与扩展
+Run a quick tuning check with **Hit Stop**.
 
-测试用例在 [verify.cjs](verify.cjs)。安装 Chrome 后，在项目目录运行以下命令。网页本身不需要这些依赖。
+1. Search for **Hit Stop**. Knockback starts right away in A, while B freezes both fighters for 160 ms first.
+2. Click **1×** for half speed, then click it once more for quarter speed. Use **↺** to replay both scenes together.
+3. Scrub to 1.12 seconds. The enemy in A has already moved away, while the one in B remains at the point of impact.
+4. Set the freeze duration to zero so B matches A. Once you pick a value you like, click **Copy prompt** to bring that setting into your own project.
+
+You can also inspect motion around impact and layered scrolling. Open [windup](index.html#windup) to compare the buildup before contact, then check [recovery](index.html#recovery) at 1.5 seconds, where the shorter recovery has finished while the slower fighter is still pulling the hammer back to guard. In [parallax](index.html#parallax), take the ground as your reference and watch how the snow peaks, forest, and foreground brush move at different rates.
+
+## 测试验证与新增词条
+
+自动化测试放在 [verify.cjs](verify.cjs) 里。本机安装好 Chrome 后，在项目目录运行下面两条命令即可执行检查。直接打开网页本身不需要安装这些依赖。
 
 ```sh
 pnpm add -D playwright
 node verify.cjs
 ```
 
-参照 [terms.js](terms.js) 的 entry 调用添加术语。中英文文本按中文、英文排列，提示词中的 $ 代表 B 的实时值。参数依次为最小值、最大值、步长、默认值、单位和基准值。绘制函数接收同一轮回放中的秒数和参数值。两次绘制互相独立，避免在绘制函数中积累状态。
+想要新增术语时，可以参考 [terms.js](terms.js) 里的 `entry` 调用方式。双语文本统一先写中文再写英文，提示词中的 `$` 会在运行时替换成 B 的实时数值。参数列表必须按最小值、最大值、步长、默认值、单位、基准值的顺序填写。绘制函数会接收当前回放轮次的秒数和参数值，由于上下两格的绘制过程互相独立，编写时不要在函数内部累积状态。

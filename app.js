@@ -30,7 +30,7 @@ function list(){
   a.setAttribute('aria-current',String(active===term))
   nav.append(a)
  })
- if(!nav.children.length)nav.textContent=tr('没有找到，试试「跳跃」','No results. Try “jump”.')
+ if(!nav.children.length)nav.textContent=tr('暂无匹配，试试「跳跃」','Nothing found. Try “jump”.')
  const current=nav.querySelector('[aria-current=true]')
  if(current&&!query)nav.scrollTop=current.offsetTop-nav.clientHeight/2
 }
@@ -97,8 +97,8 @@ function update(){
  label('#reference',active.name[lang]+' A · '+$('#base').textContent+' '+$('#fixed').textContent)
  label('#scene',single?active.name[lang]+' '+value:active.name[lang]+' B · '+$('#variant').textContent+' '+value)
  const instruction=active.prompt[lang].replace('$',value)
- $('#prompt').textContent=tr('请为 2D 横版游戏实现「'+active.name[0]+'」。'+instruction+' 给出核心代码和可调整的参数。',
- 'Implement '+active.name[1]+' in a 2D platformer. '+instruction+' Include the core code and tunable parameters.')
+ $('#prompt').textContent=tr('帮我在 2D 横版游戏里实现「'+active.name[0]+'」。'+instruction+' 请提供核心代码以及方便微调的参数。',
+ 'Help me build '+active.name[1]+' for a 2D platformer. '+instruction+' Share the core code along with adjustable parameters.')
  clearTimeout(notice)
  copy.textContent=tr('复制 Prompt','Copy prompt')
  render()
@@ -113,7 +113,7 @@ function localize(){
  $('#lang').lang=tr('en','zh-CN')
  $('#menu').textContent=tr('目录 ☰','Index ☰')
  $('.keys span').textContent=tr('切换术语','Browse')
- search.placeholder=tr('搜索术语 / English','Search terms')
+ search.placeholder=tr('搜术语，支持英文','Search any term')
  label('#search',search.placeholder)
  label('#prev',tr('上一条','Previous term'))
  label('#next',tr('下一条','Next term'))
@@ -203,10 +203,10 @@ copy.onclick=async()=>{
   range.selectNodeContents(prompt)
   getSelection().removeAllRanges()
   getSelection().addRange(range)
-  if(!document.execCommand('copy')){copy.textContent=tr('请手动复制','Select and copy');return}
+  if(!document.execCommand('copy')){copy.textContent=tr('请选中复制','Copy manually');return}
   getSelection().removeAllRanges()
  }
- copy.textContent=tr('已复制','Copied')
+ copy.textContent=tr('复制成功','Copied!')
  clearTimeout(notice)
  notice=setTimeout(()=>copy.textContent=tr('复制 Prompt','Copy prompt'),1600)
 }

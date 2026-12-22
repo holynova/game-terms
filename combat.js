@@ -17,9 +17,9 @@ function cast(x,y,t,release=0,scale=.68){
  fighter(x,y,scale,phase,'cast')
 }
 entry('hitbox',['攻击判定框','Hitbox'],combat,
- ['长枪刺出时，红色攻击框与蓝色受击框相交才会命中。试着把红框缩短到枪尖以内。','A thrust hits when its red attack box touches the blue hurtbox. Try shortening the box so it ends before the tip.'],
- ['枪尖已经碰到目标，判定框却可能太短。把攻击宽度调到 57 像素，观察结果。','Even when the spear reaches the target, its hitbox can fall short. Set the reach to 57 pixels and check the result.'],
- ['原地刺出长枪。以站位为起点生成宽 $、高 20 px 的攻击框，持续半秒。目标近端相距 57 px。显示双方判定框，接触边缘也能命中，每次只结算一次。','Thrust in place. Activate a hitbox $ wide and 20 px tall from the stance for half a second. Place the near edge of the hurtbox 57 px away. Show both boxes and count edge contact once.'],
+ ["动作游戏靠判定框算命中，不是看武器画面。留意红框有没有碰到蓝框，试着把红框缩进枪尖里看看差别。","Games check hits with invisible boxes rather than weapon artwork. Watch whether the red attack box meets the blue hurtbox, and try pulling the red box behind the spear tip."],
+ ["做格斗或动作关卡时，美术画得长不代表真能打到。就算枪尖看着蹭到敌人，调成 57 像素宽度才能刚好碰上边缘。","In action games, a long spear graphic does not guarantee reach. Even if the tip looks like it touches the enemy, setting the width to 57 pixels shows the exact point where the boxes meet."],
+ ["让角色站在原地向前刺枪。从站位起点生成一个宽 $、高 20 px 的红色攻击框，维持半秒。把目标蓝色受击框的近边放在前方 57 px 处。同时画出两个判定框，边缘相切也算命中，这次刺击最多结算一次。","Have the character thrust the spear forward without stepping. Spawn a hitbox $ wide and 20 px high from the stance for 0.5 seconds, with the target hurtbox's near edge 57 px ahead. Render both boxes, treat touching edges as a hit, and count each thrust only once."],
  ['攻击宽度','Reach'],[15,110,1,65,'px',35],(t,v)=>{
  ground()
  const d=t-1
@@ -34,9 +34,9 @@ entry('hitbox',['攻击判定框','Hitbox'],combat,
  if(v>=57)spark(202,77,d,24)
 })
 entry('active-frames',['攻击生效帧','Active Frames'],combat,
- ['只有在生效帧内武器才具有攻击判定。枪仍伸在前方，伤害窗口却可能已经关闭。','The weapon only deals damage during its active frames. The damage window can close while the spear is still extended.'],
- ['枪刺出 200 毫秒后护盾才消失。比较长短两种生效窗口能否穿过防御。','A shield drops 200 ms after the thrust. Compare a short and a long damage window.'],
- ['以 60 fps 运行，长枪刺到目标时开放 $ 帧判定。第 12 帧结束时移除护盾。按左闭右开区间检查，每次出招只结算一次伤害。','Run at 60 fps. Enable the spear hitbox for $ frames on contact. Remove the shield after 12 frames. Exclude the end of the active interval and deal damage at most once.'],
+ ["武器挥出去的整段动画里，只有几帧真正能造成伤害。注意看长枪明明还停在前面，攻击判定却可能早已关掉。","A weapon only hurts targets during a slice of its swing animation. Notice how the damage window can shut off even while the spear is still extended."],
+ ["格斗游戏里常用持久攻击压起身，就看判定留得够不够久。这里护盾在出枪 200 毫秒后散开，对比长短窗口谁能打进去。","Fighting games often keep a hitbox out to catch an opponent as defense drops. Here the shield fades 200 ms after the thrust, letting you compare whether a short or long window gets through."],
+ ["动画按 60 fps 播放，长枪刺抵目标时打开持续 $ 帧的攻击判定。护盾在第 12 帧走完后撤掉。用包含起点但不含终点的区间判断是否命中，同一次攻击最多结算一次伤害。","Play at 60 fps and keep the spear's hitbox active for $ frames once it reaches the target. Drop the shield as soon as frame 12 finishes. Evaluate overlap on a half-open interval that excludes the final boundary, and apply damage no more than once per attack."],
  ['生效帧数','Frames'],[0,36,1,24,'',8],(t,v)=>{
  ground()
  const d=t-.8
@@ -51,14 +51,14 @@ entry('active-frames',['攻击生效帧','Active Frames'],combat,
  if(v>12)spark(202,77,t-1,26)
 })
 entry('recovery',['攻击后摇','Attack Recovery'],combat,
- ['攻击判定结束后，到角色能再次行动前的时间。观察锤头下沉、双腿卸力和双手提锤复位。','Recovery begins when the active hit ends and lasts until the next action is allowed. Watch the knees absorb the weight and the hands lift the hammer back into guard.'],
- ['两次重击同时命中。比较哪一边先稳住重心、收回重锤，恢复到可以再次出招的姿势。','Both blows land together. Compare how soon each fighter regains balance and returns the hammer to a ready position.'],
- ['双脚站定，用双手重锤下砸。第 1 秒命中，80 毫秒后关闭判定，在接下来的 $ 内保持动作锁定。让锤头随惯性下沉，屈膝缓冲，再蹬地提锤复位。恢复后才允许下一击。','Plant the feet for a two-handed hammer blow. Hit at one second and close the damage window 80 ms later. Lock actions for $ after that. Follow through, bend the knees to absorb momentum, then drive upward to recover the hammer. Enable the next attack only when ready.'],
+ ["招式打完后，角色还得花一阵子把姿势收回来才能继续操作。盯紧锤头往下坠、双腿弯曲卸力，再重新提起的过程。","After an attack stops dealing damage, a fighter still needs time to reset before acting again. Watch the heavy hammer drop, the knees bend to soak up the weight, and the hands haul it back up."],
+ ["魂类游戏里抡大锤最怕贪刀，因为挥空后的破绽特别长。两个角色同时砸中目标，比比谁先站稳身子摆好下一击的架势。","Swinging a heavy weapon in an action RPG feels risky because a long reset leaves you wide open. Both fighters land their slams at the same instant, showing who regains footing and gets ready to swing again first."],
+ ["角色双脚站稳，双手挥大锤向下猛砸。第 1 秒打中目标，过 80 毫秒关掉伤害判定，接着锁住操作持续 $。动作里表现出锤头借惯性继续下沉，双膝弯曲卸掉冲力，随后蹬腿把锤子提回待机位。整套收招结束前不能出下一击。","Keep both feet planted while delivering a two-handed overhead hammer slam. Land the hit at 1 second, turn off the hitbox 80 ms later, and lock further inputs for the next $. Show the hammer dipping with follow-through, the knees flexing to cushion the weight, and the legs driving up to pull the hammer back into guard. Only unlock the next swing once recovery finishes."],
  ['后摇时长','Recovery'],[350,1500,50,1150,'ms',350],(t,v)=>strike(t,{recovery:v/1000,explain:true}))
 entry('hitstun',['受击硬直','Hitstun'],combat,
- ['受击者在硬直期间无法行动。观察哪一边的目标先恢复反击能力。','A stunned target cannot act. Watch which target can counterattack first.'],
- ['重锤命中后，怪物必须等硬直结束才能释放反击火球。','The monster must wait for hitstun to end before it can fire back.'],
- ['重锤命中后锁定目标 $。硬直结束时让目标原地发射一枚火球反击。攻击者收招独立计时。','After a hammer blow, stun the target for $. Fire one counter projectile from the same position as soon as hitstun ends. Time the attacker’s recovery independently.'],
+ ["角色挨打后会短暂僵住，这段时间按什么都没反应。仔细对比两边挨完重锤的怪物，看看谁能更快动起来反击。","Taking a blow briefly freezes a character so they cannot move or attack. Compare both monsters after the hammer lands and see which one breaks free to strike back first."],
+ ["动作游戏里打连招全靠硬直留出空当，免得对手半路还手。被重锤砸到后，怪物只能干等僵直过去，才能原地吐出火球回击。","Combos in action games rely on keeping foes stunned long enough so they cannot interrupt you. After the hammer connects, the monster has to wait out the freeze before shooting a fireball back."],
+ ["重锤打中敌人后，让目标进入时长 $ 的受击锁定状态。锁定一结束，目标立刻在原地射出一颗火球反击。攻击方自己的收招时间分开单独计算，不受目标硬直影响。","Once the hammer connects, lock the target in hitstun for $. The moment that stun expires, have the target fire a single counter fireball from where it stands. Run the attacker's own recovery timer separately."],
  ['硬直时长','Hitstun'],[0,1400,50,950,'ms',0],(t,v)=>{
  strike(t,{force:0})
  const d=t-1-v/1000
@@ -67,9 +67,9 @@ entry('hitstun',['受击硬直','Hitstun'],combat,
  if(d>=.42)spark(148,70,d-.42,22)
 })
 entry('iframes',['无敌帧','Invincibility Frames'],combat,
- ['受伤后的一段时间内，后续攻击无法再扣血。','A brief period of immunity after taking damage blocks subsequent hits.'],
- ['两枚火球相隔 400 毫秒命中战士。观察第二枚是否扣血。','Two fireballs hit the fighter 400 ms apart. Watch whether the second costs health.'],
- ['每次受伤扣 30 点生命，开启 $ 无敌时间并闪烁。无敌期间忽略伤害且不刷新计时。测试相隔 400 毫秒的两次攻击。','Lose 30 HP per hit and flash for $ of immunity. Ignore hits during immunity without extending it. Test impacts 400 ms apart.'],
+ ["角色挨打后通常会获得一小段免伤保护，期间再碰攻击也不会掉血。留意战士挨第一下后身上闪烁的时机，看它能不能挡掉下一发。","Right after taking damage, a character often gets a short safety window where extra hits do nothing. Watch the fighter blink after the first blow to see whether the next hit passes harmlessly through."],
+ ["横版闯关怕玩家踩陷阱瞬间暴毙，常靠闪烁无敌留点喘息空间。两颗火球隔 400 毫秒飞来，看看第二发还会不会扣血。","Platformers use post-hit blinking so a single hazard cannot drain your health bar in an instant. Here two fireballs arrive 400 ms apart, showing whether the second shot still takes away HP."],
+ ["战士每次挨打减少 30 点血量，同时触发时长 $ 的免伤保护并让身体闪烁。保护期间完全无视新伤害，也不会重置或延长倒计时。用间隔 400 毫秒的两记火球来做对比测试。","Subtract 30 HP on each valid hit, then grant $ of invulnerability with a flashing effect. Discard any hits that land during that window without resetting or extending the timer. Test this setup with two impacts spaced 400 ms apart."],
  ['无敌时间','Immunity'],[0,1200,50,800,'ms',0],(t,v)=>{
  ground();foe(310)
  const blocked=v>400
@@ -82,9 +82,9 @@ entry('iframes',['无敌帧','Invincibility Frames'],combat,
  if(t>=1.4)tag(blocked?tr('免疫','Immune'):'−30 HP',112,25,blocked?teal:ink)
 })
 entry('parry',['弹反','Parry'],combat,
- ['在攻击到达前短暂开启格挡，成功时把攻击反送给敌人。','Time a guard just before impact to send the attack back at the enemy.'],
- ['战士提前 180 毫秒举盾。窗口太短，火球抵达前盾牌就会消失。','The fighter raises a shield 180 ms early. A short window expires before the fireball arrives.'],
- ['举盾后开启 $ 弹反窗口。180 毫秒后火球抵达，若窗口有效则反转速度、转移归属并允许击中原发射者。','Open a parry window of $ on guard. A fireball arrives 180 ms later. On success reverse its velocity and change ownership so it can hit the caster.'],
+ ["卡准敌人打到身前的那一瞬举盾，不仅能防住攻击，还能原样弹回去。留意盾牌举起的时间够不够撑到火球撞上来。","Raising your guard right before an attack connects turns defense into a counterattack. Watch whether the shield stays up long enough to meet the incoming fireball and send it flying back."],
+ ["动作游戏里架招很吃手感，盾举早了还没等火球飞到就会收回去。这里战士提前 180 毫秒抬盾，窗口一旦太短就挡不住。","Mistiming a parry in an action game leaves you exposed, especially when you press guard too early. Here the fighter lifts the shield 180 ms ahead of impact, so a brief window runs out before the fireball arrives."],
+ ["角色举盾瞬间开启时长 $ 的弹反判定窗口。火球会在 180 毫秒后飞到面前，如果此时窗口仍开着，就把火球的速度方向完全反转，切换它的阵营归属，让它能打中原本的施法者。","Start a $ parry window the moment the shield comes up. Have the fireball reach the defender 180 ms later. If the window is still open on contact, flip the fireball's velocity and switch its ownership so it can strike the original caster."],
  ['弹反窗口','Parry window'],[0,500,20,260,'ms',0],(t,v)=>{
  ground();cast(100,106,t,.82);foe(300)
  const ok=v>180
@@ -94,9 +94,9 @@ entry('parry',['弹反','Parry'],combat,
  spark(ok?290:108,94,t-(ok?2:1),30)
 })
 entry('charge',['蓄力攻击','Charged Attack'],combat,
- ['按住攻击键积累能量，松开时释放更强的攻击。','Hold the attack button to build power, then release a stronger attack.'],
- ['短按发射小火球，蓄满一秒可一击消灭满血怪物。','A tap fires a small orb. A full second of charge defeats a healthy enemy in one hit.'],
- ['按住 $ 后发射。将 0 到 1000 毫秒的蓄力线性映射为 20 到 100 点伤害，用火球大小显示威力。','Release after holding for $. Map 0 to 1000 ms linearly to 20 to 100 damage. Scale fireball size with power.'],
+ ["按着攻击键不放就能持续攒力，松手那一下打出的伤害更高。留意蓄力越久，飞出去的火球个头怎么跟着变大。","Holding down the attack button builds up energy so the shot hits harder when you let go. Watch how a longer hold swells the fireball to show its growing strength."],
+ ["不少动作游戏让玩家自己拿捏出手节奏。快按一下只会吐出小火球蹭点血，按住蓄满一秒再放，就能把满血怪物直接带走。","Many action games let you pick your own tempo between quick pokes and heavy bursts. A brief tap only lobs a small orb, while holding for a full second knocks out a full-health monster in one shot."],
+ ["模拟按住按键 $ 后松手发射火球。把 0 到 1000 毫秒的蓄力时长按线性比例换算成 20 到 100 点伤害，并同步放大火球体积来直观表现威力变化。","Hold the attack input for $ before releasing the shot. Linearly map hold times from 0 to 1000 ms onto 20 to 100 damage, and scale the fireball's size in step with its power."],
  ['蓄力时长','Charge'],[0,1000,50,850,'ms',0],(t,v)=>{
  ground();cast(80,106,Math.max(0,t-Math.min(v/1000,Math.max(0,t-.3))),.3,.8)
  const d=t-.3-v/1000,power=v/1000
@@ -107,9 +107,9 @@ entry('charge',['蓄力攻击','Charged Attack'],combat,
  if(d>=.8)tag('−'+Math.round(20+80*power)+' HP',300,38)
 })
 entry('piercing',['弹体穿透','Projectile Piercing'],combat,
- ['弹体击中一个目标后，还能继续飞行并击中后方的目标。','Piercing lets a projectile continue through a target and hit enemies behind it.'],
- ['四只怪物排成一列，一箭能打中几只？','Four enemies stand in line. How many can a single arrow hit?'],
- ['箭矢首次命中后还能穿透 $ 次。按距离处理沿途碰撞，每个敌人只受一次伤害，用尽次数后在下一次命中时销毁。','Give an arrow $ passes through enemies. Process contacts in distance order and hit each enemy once. Destroy the arrow on the first impact with no passes left.'],
+ ["普通子弹碰到一个敌人就会消失，穿透弹却能直接钻过去接着打后面的人。留意箭矢串过前排怪物后还能飞出多远。","Normal shots vanish on the first hit, while a piercing shot punches right through to strike targets behind. Watch how far the arrow keeps flying after passing through the monsters in front."],
+ ["肉鸽刷怪时敌人排成一排最解压，拉弓一发就能连带后面一起打。眼前站着四只怪物，调调穿透次数看这一箭能串几只。","Lining enemies up in a roguelike lets one well-aimed shot cut through the whole row. Four monsters stand single file here, so adjust the pierce count to see how many a single arrow can hit."],
+ ["让射出的箭矢首次命中后还能继续穿透 $ 次。按从发射点由近到远的顺序处理沿途碰撞，每只怪物只结算一次伤害，次数用完后再撞到下一个目标时销毁箭矢。","Let the arrow make $ passes through enemies along its flight. Resolve hits in order of distance from the origin, damage each enemy only once, and destroy the arrow on the impact where no passes remain."],
  ['穿透次数','Passes'],[0,3,1,2,'',0],(t,v)=>{
  ground();cast(45,106,t,.25,.6)
  const x=60+140*Math.max(t-.25,0)
@@ -123,9 +123,9 @@ entry('piercing',['弹体穿透','Projectile Piercing'],combat,
  tag(tr('命中 ','Hits ')+Math.min(v+1,Math.max(0,1+Math.floor((x-120)/65))),192,32)
 })
 entry('ricochet',['弹射','Ricochet'],combat,
- ['弹体撞到墙面时改变方向，能击中直线路径外的敌人。','A projectile bounces off a surface to reach an enemy outside its direct path.'],
- ['火球先撞上天花板，再反射向地面的怪物。','A fireball banks off the ceiling toward a monster on the ground.'],
- ['从左下向右上发射火球，撞到水平天花板时反转竖直速度，最多反弹 $ 次。无剩余次数时碰墙销毁。','Fire upward to the right. Invert vertical velocity at the ceiling for up to $ bounces. Destroy the orb on wall contact when no bounces remain.'],
+ ["子弹打在墙上不会立刻消散，而是顺着角度折返继续飞，用来绕开掩体打盲区。观察火球撞上天花板后轨迹怎么折向地面。","Instead of vanishing on a wall, a ricocheting shot bounces off at an angle to reach targets out of direct sight. Watch the fireball hit the ceiling and angle down toward the floor."],
+ ["玩解谜射击或地牢游戏时，敌人躲在墙角不好直打，靠借墙反弹就能拐弯补刀。这里火球擦过天花板，顺势落到下方怪物头上。","In puzzle shooters and dungeon crawlers, bouncing a shot off a surface lets you hit foes tucked around corners. Here the fireball banks off the ceiling and drops straight onto the monster on the ground."],
+ ["从画面左下角朝右上方射出一枚火球，碰到水平天花板时把竖直速度反向，全程最多允许反弹 $ 次。一旦剩余次数归零，再次撞墙就直接销毁火球。","Launch a fireball from the bottom left toward the upper right, flipping its vertical velocity whenever it hits the flat ceiling for up to $ bounces. Remove the fireball as soon as it touches a wall with zero bounces left."],
  ['反弹次数','Bounces'],[0,1,1,1,'',0],(t,v)=>{
  ground();cast(49,106,t);foe(335,106)
  box(125,24,114,10,ink)
@@ -137,9 +137,9 @@ entry('ricochet',['弹射','Ricochet'],combat,
  if(t>=arrival)result(v,335,60)
 })
 entry('spread',['弹道散布','Shot Spread'],combat,
- ['同一发射点的多枚弹丸沿不同方向飞出。角度越大，远处覆盖越宽。','Pellets leave the same muzzle in different directions. A wider angle covers more space at range.'],
- ['三发齐射瞄准中间的怪物，调节散布让上下两只也被击中。','Aim at the middle enemy and tune the spread to catch the ones above and below.'],
- ['从同一点发射三枚等速弹丸，中心水平，两侧分别偏转 $。在 200 像素外布置纵向间隔 35 像素的三个目标。','Fire three equal-speed pellets, one level and two angled by $ above and below. Place three targets 200 pixels away with 35 pixels of vertical separation.'],
+ ["同一个枪口同时射出多颗弹丸，彼此带点夹角散开飞行。留意夹角拉大以后，弹道在远处铺开的范围怎么跟着变宽。","Multiple pellets fire from one muzzle at slightly different angles and fan out as they travel. Notice how widening the angle stretches the coverage further downrange."],
+ ["射击游戏里用霰弹或扇形技能清怪，角度收太紧会漏掉边上的敌人。瞄准中间那只怪物慢慢调散布，试着把上下两只也带上。","When firing a shotgun or a fan spell, a narrow pattern leaves the outer enemies untouched. Aim straight at the middle monster and tune the spread until the top and bottom targets get hit too."],
+ ["从同一个发射点同时射出三颗速度相同的弹丸，中间那颗保持水平飞行，上下两颗分别朝上下偏开 $。在前方 200 像素处竖排摆三个目标，相邻两个纵向隔开 35 像素。","Launch three pellets at identical speed from a single point, sending the middle one straight ahead and tilting the other two up and down by $. Set up three targets 200 pixels out, stacked vertically with 35 pixels between neighbors."],
  ['单侧夹角','Half angle'],[0,18,1,10,'°',0],(t,v)=>{
  ground();cast(64,85,t,.25,.625)
  box(38,85,56,6,ink)
@@ -154,9 +154,9 @@ entry('spread',['弹道散布','Shot Spread'],combat,
  }
 })
 entry('aoe',['范围伤害','Area of Effect'],combat,
- ['攻击在一个区域内生效，圈内所有目标都能受到伤害。','An area attack affects every target inside its radius.'],
- ['炸弹落在敌群中间。观察哪些敌人的中心落在爆炸圈内。','A bomb falls into a group of enemies. Watch which enemy centers fall inside the blast.'],
- ['炸弹落地时以落点为圆心，半径 $。按敌人中心到圆心的距离判定，边界也计入，每个目标只结算一次。','On impact, test enemy centers against a blast radius of $. Include the boundary and apply damage once per target.'],
+ ["这类技能不只打单人，而是划出一整片波及范围，圈里站着的敌人都会挨炸。留意每个敌人的中心点有没有落进爆炸圈里。","Instead of hitting a single foe, an area attack covers a whole zone and hurts everyone caught inside. Keep an eye on which enemies have their center point within the blast circle."],
+ ["策略或动作游戏里清小怪时，往人堆正中扔颗炸弹最省事。看着炸弹落进敌群，就能看清边缘那几个敌人到底算不算被波及。","Dropping a bomb into the middle of a squad is the go-to way to clear crowds in action and tactics games. Watch where the bomb lands among the enemies to see which ones on the fringe still get caught."],
+ ["炸弹砸中地面后，以着陆点为圆心画出一个半径为 $ 的爆炸圆。拿每名敌人的中心点到圆心的距离来做判定，刚好压在圆边上也算命中，同一敌人只扣一次血。","When the bomb hits the ground, define a circular blast of radius $ centered on the impact point. Check the distance from each enemy's center to that point, count targets sitting right on the rim as hit, and damage each enemy only once."],
  ['爆炸半径','Radius'],[0,130,5,90,'px',0],(t,v)=>{
  ground();cast(25,106,t)
  for(const x of [80,130,190,270,310]){
@@ -171,9 +171,9 @@ entry('aoe',['范围伤害','Area of Effect'],combat,
  }
 })
 entry('dot',['持续伤害','Damage over Time'],combat,
- ['一次命中留下持续效果，之后按固定间隔扣血。','One attack leaves a lingering effect that deals damage at regular intervals.'],
- ['毒箭先造成 20 点伤害，随后每半秒毒发一次。','A poison arrow deals 20 damage on impact, then poison ticks every half second.'],
- ['毒箭造成 20 点直接伤害，附加持续 $ 的中毒效果。每满半秒再扣 20 点生命，结算最后一跳后移除状态。','Deal 20 direct damage and poison the target for $. Deal another 20 damage every half second. Remove poison after the last tick.'],
+ ["攻击打中后不止瞬间掉一截血，还会在目标身上挂个负面状态，隔一小会儿就再扣一次。盯着血条一跳一跳往下掉的节奏。","Some attacks keep hurting long after the first hit, leaving a status effect that chips away health on a steady beat. Watch the health bar drop step by step with each tick."],
+ ["角色扮演游戏里常见的中毒和灼烧都是这套路，慢慢把厚血怪磨死。这支毒箭扎中先扣 20 血，接着每隔半秒再毒发一次。","Poison and burn spells in RPGs work this way, wearing tough enemies down over time. Here the poison arrow takes 20 HP right away, then triggers another burst of damage every half second."],
+ ["毒箭命中时立刻扣掉目标 20 点血量，同时挂上持续 $ 的中毒状态。此后每经过整半秒就再扣 20 点生命，等到最后一跳伤害结算完毕再清除中毒效果。","Have the poison arrow deal 20 damage on contact and apply poison lasting $. Subtract another 20 HP every full half second, then clear the poison status once the final tick finishes."],
  ['中毒时长','Duration'],[0,2,.5,1.5,'s',0],(t,v)=>{
  ground();cast(86,106,t)
  const d=t-.6
@@ -185,9 +185,9 @@ entry('dot',['持续伤害','Damage over Time'],combat,
  if(n)tag('−'+n*20+' HP',260,40)
 })
 entry('cooldown',['技能冷却','Cooldown'],combat,
- ['技能施放后必须等待一段时间，才能再次施放同一个技能。','A cooldown sets the minimum time between uses of the same ability.'],
- ['每隔半秒按一次施法键，观察多少次输入能发出火球。','Press cast every half second and count how many fireballs launch.'],
- ['每次成功施法后进入 $ 冷却。冷却中丢弃输入，不延长计时。以 500 毫秒为间隔连续尝试施法五次。','Start a $ cooldown after each successful cast. Ignore early inputs without resetting the timer. Try five casts spaced 500 ms apart.'],
+ ["强力技能不能连着狂按，用过一次就得等倒计时跑完才能放下一发。观察倒计时没走完时，提前按下的输入是怎么被跳过的。","Strong abilities cannot be spammed nonstop because each use starts a wait timer before you can trigger it again. Watch how button presses get skipped whenever the timer is still running."],
+ ["动作和竞技游戏都靠冷却控住爆发节奏，不能见人就狂点技能。每隔半秒连按五次施法键，数数最后真正飞出几颗火球。","Action and competitive games rely on cooldowns to pace strong skills so players cannot spam them nonstop. Pressing cast every half second for five tries lets you count how many fireballs actually launch."],
+ ["每次成功放出火球后立刻开始持续 $ 的技能冷却。冷却还没转完时直接忽略新按键，不要重置或加长计时。按每 500 毫秒一次的节奏连续触发五次施法尝试。","Begin a $ cooldown right after every successful cast. Drop any button presses that arrive early without resetting or extending the timer. Trigger five cast attempts spaced 500 ms apart."],
  ['冷却时间','Cooldown'],[0,2000,100,1000,'ms',0],(t,v)=>{
  ground();foe(320)
  let lastCast=-5
