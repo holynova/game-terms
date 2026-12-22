@@ -17,11 +17,11 @@
   <nav></nav>
  </aside>
  <main>
-  <div class="heading"><b id="number"></b><span id="group"></span><i></i><span id="count"></span></div>
+  <div class="heading"><b id="number"></b><span id="group"></span><i></i><span id="count"></span><button id="compare" role="switch" aria-checked="true" aria-controls="baseline"><span></span></button></div>
   <h1></h1><p id="def"></p>
   <section>
    <div class="pair">
-    <figure><figcaption><b>A</b><span id="base"></span><strong id="fixed"></strong></figcaption><canvas id="reference" width="384" height="140" role="img"></canvas></figure>
+    <figure id="baseline"><figcaption><b>A</b><span id="base"></span><strong id="fixed"></strong></figcaption><canvas id="reference" width="384" height="140" role="img"></canvas></figure>
     <figure><figcaption><b>B</b><span id="variant"></span><output for="param"></output></figcaption><canvas id="scene" width="384" height="140" role="img"></canvas></figure>
    </div>
    <div class="controls"><button id="play"></button><button id="replay" aria-label="重播">↺</button><button id="speed">1×</button><input type="range" min="0" max="2999" id="time" value="0"><time></time></div>

@@ -70,7 +70,8 @@ entry('knockback',["击退", "Knockback"],fight,
  ["挥盾推开贴身的敌人，给自己腾出喝药的空隙。", "A shield bash creates enough room to drink a potion."],
  ["盾击命中后将怪物沿远离玩家的水平方向推出 $，耗时半秒，附加小幅抛物线，撞墙截断位移。用标尺显示理论距离。", "Push the enemy $ away from the player over half a second with a low arc. Stop at walls and mark the intended distance."],
  ["击退距离", "Push distance"],[0,140,10,80,'px',0],(t,v)=>{
- strike(t,0,v);box(202,110,v,2,gold);tag(v+' px',202+v,58)
+ strike(t,0,v)
+ if(t>=1){box(202,110,v,2,gold);tag(v+' px',202+v/2,54)}
 })
 entry('windup',["攻击前摇", "Attack Windup"],fight,
  ["发起攻击到伤害生效之间的准备动作。前摇越长，对手留给你的反应时间越多。", "The delay before an attack lands gives the player time to react. Watch the red warning before the leap."],

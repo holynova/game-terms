@@ -1,6 +1,7 @@
 const nav=$('nav'), search=$('#search'), param=$('#param'), play=$('#play'), copy=$('#copy')
 const seek=$('#time'), reference=$('#reference').getContext('2d')
-let active,time,last=0,speed=1,notice,lang=0
+const scene=$('#scene').getContext('2d'), compare=$('#compare')
+let viewport,active,time,last=0,speed=1,notice,lang=0
 let running=!matchMedia('(prefers-reduced-motion: reduce)').matches
 try{lang=localStorage.getItem('game-terms-lang')==='en'?1:0}catch{}
 const tr=(zh,en)=>lang?en:zh
@@ -33,16 +34,45 @@ function list(){
  const current=nav.querySelector('[aria-current=true]')
  if(current&&!query)nav.scrollTop=current.offsetTop-nav.clientHeight/2
 }
-function draw(value){
+const framing={
+ hitstop:[80,48,172,66,39],
+ knockback:[78,48,228,72,66],
+ windup:[108,49,176,66],
+ particles:[55,24,270,110,10],
+ hitbox:[62,36,224,85],
+ 'active-frames':[73,28,258,94],
+ recovery:[72,38,237,82],
+ hitstun:[20,38,307,82],
+ iframes:[70,38,265,82],
+ parry:[65,38,260,82],
+ charge:[60,31,284,89],
+ dot:[62,31,238,89],
+ cooldown:[31,37,312,86],
+ dash:[51,44,264,77],
+ 'damage-numbers':[59,5,275,121],
+ squash:[58,15,268,106],
+ zoom:[72,39,240,90],
+ 'chip-bar':[46,0,292,126]
+}
+function frameScene(){
+ const [left,top,width,height,pan=0]=framing[active.id]||[0,0,384,140]
+ viewport={left,top,width,height,pan}
+ for(const output of [reference,scene]){
+  output.canvas.width=width
+  output.canvas.height=height
+ }
+}
+function draw(output,value,left){
  ctx.save()
  ctx.drawImage(backdrop,0,0)
  active.draw(time,value)
  ctx.restore()
+ output.drawImage(ctx.canvas,-left,-viewport.top)
 }
 function render(){
- draw(active.baseline)
- reference.drawImage(ctx.canvas,0,0)
- draw(+param.value)
+ const left=viewport.left+Math.round(viewport.pan*clamp(time))
+ if(!$('#baseline').hidden)draw(reference,active.baseline,left)
+ draw(scene,+param.value,left)
  seek.value=Math.round(time*1000)
  $('time').textContent=time.toFixed(2)+' s'
 }
@@ -51,13 +81,17 @@ function format(v){
  return String(v)+(!unit||unit==='%'||unit==='×'?'':' ')+unit
 }
 function update(){
+ const single=$('#baseline').hidden
  const value=format(param.value)
+ $('#name').textContent=(single?'':'B · ')+active.label[lang]
+ label('#replay',single?tr('重播','Replay'):tr('同步重播','Replay both'))
+ label('#time',single?tr('进度','Timeline'):tr('同步进度','Shared timeline'))
  $('output').textContent=$('#value').textContent=value
  $('#base').textContent=active.id==='hitstop'?tr('无停顿','No freeze'):tr('基准','Baseline')
- $('#variant').textContent=+param.value===active.baseline?tr('与 A 相同','Same as A'):
+ $('#variant').textContent=single?active.name[lang]:+param.value===active.baseline?tr('与 A 相同','Same as A'):
   active.id==='hitstop'?tr('有停顿','With freeze'):tr('可调','Adjusted')
  label('#reference',active.name[lang]+' A · '+$('#base').textContent+' '+$('#fixed').textContent)
- label('#scene',active.name[lang]+' B · '+$('#variant').textContent+' '+value)
+ label('#scene',single?active.name[lang]+' '+value:active.name[lang]+' B · '+$('#variant').textContent+' '+value)
  const instruction=active.prompt[lang].replace('$',value)
  $('#prompt').textContent=tr('请为 2D 横版游戏实现「'+active.name[0]+'」。'+instruction+' 给出核心代码和可调整的参数。',
  'Implement '+active.name[1]+' in a 2D platformer. '+instruction+' Include the core code and tunable parameters.')
@@ -79,9 +113,8 @@ function localize(){
  label('#search',search.placeholder)
  label('#prev',tr('上一条','Previous term'))
  label('#next',tr('下一条','Next term'))
- label('#replay',tr('同步重播','Replay both'))
+ $('#compare span').textContent=tr('对比','Compare')
  label('#speed',tr('切换播放速度','Change speed'))
- label('#time',tr('同步进度','Shared timeline'))
  $('#fixed').textContent=format(active.baseline)
  const name=active.name[lang]
  document.title=name+' · '+$('header strong').textContent
@@ -89,13 +122,13 @@ function localize(){
  $('h1').innerHTML=name+' <span>'+active.name[1-lang]+'</span>'
  $('#def').textContent=active.definition[lang]
  $('#example').textContent=active.example[lang]
- $('#name').textContent='B · '+active.label[lang]
  playback(running)
  update()
  list()
 }
 function select(){
  active=terms.find(x=>'#'+x.id===location.hash)||terms[0]
+ frameScene()
  const i=num(terms.indexOf(active)+1)
  $('#number').textContent='NO. '+i
  $('#count').textContent=i+' / '+terms.length
@@ -141,6 +174,12 @@ window.onkeydown=e=>{
  if(e.key==='/'){e.preventDefault();toggleMenu(true);search.focus()}
  if(e.key==='ArrowLeft')stepBy(-1)
  if(e.key==='ArrowRight')stepBy(1)
+}
+compare.onclick=()=>{
+ const baseline=$('#baseline')
+ baseline.hidden=!baseline.hidden
+ compare.setAttribute('aria-checked',String(!baseline.hidden))
+ update()
 }
 param.oninput=update
 play.onclick=()=>playback(!running)

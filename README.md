@@ -2,6 +2,8 @@
 
 用浏览器打开 [index.html](index.html)。50 个词条都能离线运行。右上角的 **EN** 切换到英文，浏览器允许本地存储时会记住选择。
 
+默认上下同步播放，A 在上方显示固定基准，B 在下方显示可调参数。关闭 **对比** 只看 B，切换词条时保留这个选择。刷新页面后恢复对比。近战词条拉近镜头，击退镜头保留落点，跳跃词条保留运动轨迹。
+
 ## 比较命中停顿
 
 1. 打开[命中停顿](index.html#hitstop)。A 在命中后立即击退，B 先停 160 毫秒。
@@ -13,6 +15,8 @@
 用中英文搜索术语，或按左右方向键浏览。A 保留固定基准。可变跳高等词条会用短按与长按作比较。
 
 ## Compare hit stop
+
+The top view shows the baseline. Adjust the lower view with the slider. Turn off **Compare** for a single view without losing your place. Reloading the page restores both views.
 
 Open [index.html](index.html) in a browser and select **EN**. All 50 entries work offline.
 

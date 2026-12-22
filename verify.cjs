@@ -16,6 +16,14 @@ async function test(browser,width){
  assert.deepEqual(errors,[])
  const ids=await p.locator('nav a').evaluateAll(links=>links.map(link=>link.hash))
  assert.equal(new Set(ids).size,50)
+ assert.equal(await p.getByRole('switch').getAttribute('aria-checked'),'true')
+ await p.click('#compare')
+ assert.equal(await p.locator('#reference').isVisible(),false)
+ await p.click('#next')
+ await p.waitForURL('**/index.html#knockback')
+ assert.equal(await p.locator('#reference').isVisible(),false)
+ await p.click('#compare')
+ assert.equal(await p.locator('#reference').isVisible(),true)
  const names=[]
  for(const hash of ids){
   await p.evaluate(async hash=>{
@@ -31,6 +39,11 @@ async function test(browser,width){
    const el=s=>document.querySelector(s)
    const a=el('#reference'), b=el('#scene'), input=el('#param'), timeline=el('#time')
    const issues=[]
+   const top=a.getBoundingClientRect(), bottom=b.getBoundingClientRect()
+   if(!top.width||top.bottom>bottom.top||top.left!==bottom.left||top.width!==bottom.width)issues.push('stacking')
+   if(['#hitstop','#windup','#knockback'].includes(location.hash)&&b.width>230)issues.push('missing close-up')
+   if(location.hash==='#coyote'&&b.width!==384)issues.push('cropped jump')
+
    const set=(control,v)=>{
     control.value=v
     control.dispatchEvent(new Event('input'))
@@ -53,6 +66,16 @@ async function test(browser,width){
     set(input,start)
    }
    await inspect(false)
+   set(timeline,1190)
+   const beforeToggle=frame(b)
+   el('#compare').click()
+   if(a.getBoundingClientRect().width||!b.getBoundingClientRect().width||frame(b)!==beforeToggle)issues.push('solo')
+   set(input,input.min)
+   if(input.value!==input.min)issues.push('solo slider')
+   set(input,start)
+   el('#compare').click()
+   if(frame(b)!==beforeToggle||timeline.value!=='1190')issues.push('toggle changed frame')
+
    set(timeline,1140)
    el('#lang').click()
    if(timeline.value!=='1140'||input.value!==start)issues.push('language reset')
@@ -94,7 +117,9 @@ async function test(browser,width){
  await p.waitForFunction(()=>Number(document.querySelector('#time').value)>60)
  await p.click('#play')
  await p.click('#lang')
+ await p.click('#compare')
  await p.reload()
+ assert.equal(await p.locator('#reference').isVisible(),true)
  assert.equal(await p.locator('html').getAttribute('lang'),'en')
  assert.match(await p.locator('h1').innerText(),/Hit Stop/)
  console.log(width,ids.length,'terms passed in both languages')

@@ -66,7 +66,7 @@ article{padding:14px}
 aside{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;height:100dvh;padding-bottom:12px}
 nav{position:relative;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 nav a{line-height:1.45}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#24251f}
+.pair{display:grid;grid-template-columns:1fr;gap:2px;background:#24251f}
 figure{margin:0;min-width:0}
 figcaption,.tune{display:flex;align-items:center;gap:10px}
 figcaption{padding:9px 14px;font-size:14px;font-weight:bold;background:#eeecdf}
@@ -97,7 +97,6 @@ figcaption strong,output,#value,time{width:auto;margin-left:auto;font:600 14px/1
  .controls time,#value{font-size:12px}
 }
 @media(max-width:630px){
- .pair{grid-template-columns:1fr}
  figcaption{font-size:13px;padding:5px 10px}
  figcaption b{width:20px;line-height:20px}
  main{padding-top:16px}
@@ -110,4 +109,34 @@ figcaption strong,output,#value,time{width:auto;margin-left:auto;font:600 14px/1
  #logo{width:25px}
  header strong{font-size:16px}
  .keys button{width:26px}
+}
+#compare{display:flex;align-items:center;gap:8px;padding:0 0 0 6px;color:#24251f;font:600 14px system-ui;border:none;height:30px}
+#compare:hover{background:transparent}
+#compare::after{content:"";width:34px;height:20px;border-radius:12px;background:radial-gradient(circle at 10px 10px,white 6px,transparent 7px) #79796e}
+#compare[aria-checked=true]::after{background:radial-gradient(circle at 24px 10px,white 6px,transparent 7px) var(--red)}
+#baseline[hidden]+figure figcaption b{display:none}
+@media(min-width:781px){
+ header{height:68px}
+ main{padding-top:20px}
+ h1{font-size:clamp(32px,3vw,42px);margin:9px 0 5px}
+ section{margin-top:14px}
+ figcaption{padding:5px 14px}
+ .controls,.tune{padding:8px 14px}
+}
+@media(max-width:460px){
+ .heading{gap:6px;font-size:11px;letter-spacing:0}
+ #compare{font-size:12px;gap:5px}
+}
+@media(min-width:781px){
+ #baseline:not([hidden]),#baseline:not([hidden])+figure{display:grid;grid-template-columns:clamp(100px,10vw,140px) minmax(0,1fr);align-items:stretch}
+ #baseline:not([hidden]) figcaption,#baseline:not([hidden])+figure figcaption{flex-direction:column;align-items:flex-start;justify-content:center;gap:6px}
+ figcaption strong,output{margin-left:0}
+ #baseline[hidden]+figure output{margin-left:auto}
+}
+@media(min-width:781px) and (max-height:820px){
+ body{max-width:1120px}
+ header{height:56px}
+ main{padding-top:12px}
+ h1{font-size:34px;margin:5px 0}
+ section{margin-top:10px}
 }

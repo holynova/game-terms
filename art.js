@@ -1,5 +1,5 @@
 const $ = s=>document.querySelector(s)
-const ctx = $('#scene').getContext('2d')
+const ctx = $('#scene').cloneNode().getContext('2d')
 const ink='#202336', red='#f3441d', gold='#ffe27d'
 function box(x,y,w,h,color){
   ctx.fillStyle=color
@@ -69,7 +69,7 @@ function ground(x=0,w=384,y=106){
   }
 }
 function tag(text,x,y,color=ink){
-  const size=ctx.canvas.clientWidth<490?12:9
+  const size=window.innerWidth<780&&viewport.width>=300?12:9
   ctx.font='bold '+size+'px sans-serif'
   const w=Math.ceil(ctx.measureText(text).width)+12
   x=Math.max(0,Math.min(384-w,Math.round(x-w/2)))
