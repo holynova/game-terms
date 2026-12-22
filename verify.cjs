@@ -41,14 +41,21 @@ async function test(browser,width){
    const issues=[]
    const top=a.getBoundingClientRect(), bottom=b.getBoundingClientRect()
    if(!top.width||top.bottom>bottom.top||top.left!==bottom.left||top.width!==bottom.width)issues.push('stacking')
-   if(['#hitstop','#windup','#knockback'].includes(location.hash)&&b.width>230)issues.push('missing close-up')
+   if(['#hitstop','#windup','#recovery'].includes(location.hash)&&b.width/b.height>2.5)issues.push('missing close-up')
    if(location.hash==='#coyote'&&b.width!==384)issues.push('cropped jump')
 
    const set=(control,v)=>{
     control.value=v
     control.dispatchEvent(new Event('input'))
    }
-   const frame=c=>c.toDataURL()
+   const thumbnail=document.createElement('canvas')
+   thumbnail.width=320
+   thumbnail.height=140
+   const sample=thumbnail.getContext('2d',{willReadFrequently:true})
+   const frame=c=>{
+    sample.drawImage(c,0,0,320,140)
+    return thumbnail.toDataURL()
+   }
    const start=input.value
    const inspect=async english=>{
     if(document.documentElement.scrollWidth>innerWidth)issues.push('overflow')
@@ -82,6 +89,27 @@ async function test(browser,width){
    await inspect(true)
    el('#lang').click()
    if(desktop){
+    if(location.hash==='#recovery'){
+     for(const ms of [0,770,1000,1070,1520,2700]){
+      set(timeline,ms)
+      if((frame(a)!==frame(b))!==(ms===1520))issues.push('recovery timing '+ms)
+     }
+    }
+    if(location.hash==='#hitstop'){
+     set(timeline,1010)
+     const impact=frame(b)
+     set(timeline,1150)
+     if(frame(b)!==impact||frame(a)===impact)issues.push('impact not held')
+    }
+    if(location.hash==='#parallax'){
+     set(timeline,0)
+     const startFrame=frame(a)
+     if(startFrame!==frame(b))issues.push('layers start apart')
+     set(timeline,800)
+     if(frame(a)===frame(b)||frame(a)===startFrame)issues.push('layers not moving')
+     set(timeline,0)
+     if(frame(b)!==startFrame)issues.push('background not reversible')
+    }
     let different=false, moving=false
     const initial=frame(b)
     for(let ms=0;ms<3000;ms+=80){

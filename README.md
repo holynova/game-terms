@@ -4,6 +4,12 @@
 
 默认上下同步播放，A 在上方显示固定基准，B 在下方显示可调参数。关闭 **对比** 只看 B，切换词条时保留这个选择。刷新页面后恢复对比。近战词条拉近镜头，击退镜头保留落点，跳跃词条保留运动轨迹。
 
+## 看懂重锤的前摇与后摇
+
+打开[攻击前摇](index.html#windup)，比较两名战士同时出招后，哪一边先完成提锤和下砸。打开[攻击后摇](index.html#recovery)，把进度拖到 1.5 秒。两边都在 1 秒时命中，A 已恢复架势，B 仍在卸力和回收重锤。
+
+[视差滚动](index.html#parallax)用同速卷动对比多层景深。以地面为参照，观察远山、两层林线、近树和脚下灌木的相对速度。
+
 ## 比较命中停顿
 
 1. 打开[命中停顿](index.html#hitstop)。A 在命中后立即击退，B 先停 160 毫秒。
@@ -24,6 +30,8 @@ Open [index.html](index.html) in a browser and select **EN**. All 50 entries wor
 2. Click **1×** to slow playback to half speed. Click again for quarter speed. Use **↺** to replay both scenes.
 3. Scrub to 1.12 seconds. The enemy in A has moved away. The enemy in B is still at the point of impact.
 4. Set the freeze time to zero to match A. Choose a new value and select **Copy prompt** to use it in your project.
+
+Compare [windup](index.html#windup) before impact and [recovery](index.html#recovery) after it. At 1.5 seconds, the short recovery is over while the slower fighter is still bringing the hammer back to guard. In [parallax](index.html#parallax), watch the snow peaks, forest and foreground brush move relative to the ground.
 
 ## 验证与扩展
 

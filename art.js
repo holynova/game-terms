@@ -24,37 +24,6 @@ hero(11,20)
 $('#logo').getContext('2d').drawImage(ctx.canvas,0,0)
 let seed
 function random(n){seed=seed*16807%2147483647;return Math.floor(seed/2147483647*n)}
-function landscape(scroll=0,depth=1){
-  seed=987
-  for(let y=0;y<140;y++){
-    const k=Math.min(y/90,1)
-    box(0,y,384,1,`rgb(${120+130*k},${199+25*k},${222-61*k})`)
-  }
-  disc(281,36,19,'#fffacc')
-  for(let i=0;i<27;i++){
-    const x=(random(450)-scroll*(1-.92*depth)+450)%450-48,y=random(56)
-    for(let j=0;j<7;j++)box(x+random(44),y+random(5),7+random(19),1+random(3),'#fff5d4')
-  }
-  for(let j=0;j<3;j++){
-    let noise=0
-    for(let i=0;i<384;i++){
-      const x=i+scroll*(1-depth*[.85,.65,.35][j])
-      noise=noise*.79+random(3)-1
-      let y=64+j*19+15*Math.sin(x*.032+j*3)+7*Math.sin(x*.087)+noise
-      box(i,y,1,140,['#99b7bd','#61959c','#36777d'][j])
-      if(j===2 && i%4===0)tree(i,y,random(18)+4,'#36777d','#478b87')
-    }
-  }
-  for(let i=0;i<17;i++)tree(i%2?random(55):384-random(58),124,48+random(62),i>10?'#193944':'#22555d','#2d6466')
-}
-function tree(x,y,h,c,l){
-  box(x,y-h,2,h,c)
-  for(let i=1;i<h*.85;i+=2){
-    const w=i*.17+random(3)
-    box(x-w,y-h+i,w*2,2,c)
-    box(x-w,y-h+i,w*.8,2,l)
-  }
-}
 function ground(x=0,w=384,y=106){
   seed=5
   box(x,y,w,55,ink)

@@ -2,8 +2,8 @@
  const visual=['视觉反馈','Visual feedback']
  function track(x,camera){
    landscape(camera)
-   ground()
-   for(let i=-2;i<9;i++){
+   scrollingGround(camera)
+   for(let i=Math.floor(camera/80)-3;i<=Math.floor(camera/80)+3;i++){
      const pole=192+80*i-camera
      box(pole,72,3,34,ink)
      box(pole+3,72,16,9,i%2?gold:red)
@@ -67,7 +67,8 @@
  ['小猫加速穿过树林时，注意画面边缘掠过的白线。','Watch the white streaks at the edges as the cat sprints through the forest.'],
  ['奔跑时在屏幕上方和下方绘制向左移动的速度线，最长 $。留出角色所在的区域，保持移动速度不变。','Draw leftward speed lines along the top and bottom of the screen with a maximum length of $. Leave the runner clear and preserve movement speed.'],
  ['线长','Length'],[0,140,5,95,'px',0],(t,v)=>{
-   track(t*145,t*145)
+   const scroll=(t+cycle*3)*145
+   track(scroll,scroll)
    for(let i=0;i<24;i++){
      const x=384-(t*(310+17*i)+i*137)%530
      box(x,i%2?3+(i*13)%62:112+i%26,v*(.4+.2*(i%4)),1+i%2,'#fffbdac9')
@@ -75,10 +76,11 @@
  })
  entry('vignette',['低血量暗角','Low Health Vignette'],visual,
  ['低血量时用红色暗角提醒玩家，保留中央视野。','A red tint at the edges signals low health while keeping the center clear.'],
- ['小猫受伤后只剩 15 点生命。看着角色时，余光也能察觉危险。','The cat drops to 15 HP. The corners signal danger even while you watch the cat.'],
+ ['战士受伤后只剩 15 点生命。看着角色时，余光也能察觉危险。','The fighter drops to 15 HP. The corners signal danger even while you watch the fighter.'],
  ['生命值低于 20% 时，在界面下层绘制红色径向暗角。用 300 毫秒淡入，边角最大不透明度 $，中心透明。','Below 20% health, fade in a red radial vignette behind the HUD over 300 ms. Cap corner opacity at $ and leave the center clear.'],
  ['暗角强度','Opacity'],[0,100,5,85,'%',0],(t,v)=>{
-   ground();hero(192,106);foe(320-106*clamp(t))
+   ground();fighter(192,106,.78,0,"cast");foe(220,106)
+   if(t>=1)spark(201,86,t-1,18)
    const tint=ctx.createRadialGradient(192,70,54,192,70,199)
    tint.addColorStop(0,'#b4000000');tint.addColorStop(1,'#b40000')
    ctx.save();ctx.globalAlpha=v/100*clamp((t-1)/.3);box(0,0,384,140,tint);ctx.restore()
@@ -92,7 +94,7 @@
    strike(t)
    if(t>=1&&t<1+v/1000){
      const p=(t-1)*1000/v
-     ctx.save();ctx.globalAlpha=clamp(2-2*p);tag('−42',222,57-44*p,'#b83112');ctx.restore()
+     ctx.save();ctx.globalAlpha=clamp(2-2*p);tag('−42',251,57-44*p,'#b83112');ctx.restore()
    }
  })
  entry('chip-bar',['血条残量','Chip Health Bar'],visual,
@@ -103,8 +105,8 @@
    strike(t)
    const hp=t<1?100:38
    const tail=t<1?100:v?100-62*clamp((t-1)*1000/v):38
-   box(113,24,158,19,ink);box(117,28,1.5*tail,11,gold);box(117,28,1.5*hp,11,red)
-   tag('HP '+hp,192,6)
+   box(218,24,104,16,ink);box(220,27,tail,10,gold);box(220,27,hp,10,red)
+   tag('HP '+hp,270,6)
  })
  entry('offscreen',['屏外指示器','Offscreen Indicator'],visual,
  ['当目标在视野之外时，在屏幕边缘标出它所在的方向。','An edge marker points toward a target outside the view.'],

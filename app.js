@@ -1,7 +1,7 @@
 const nav=$('nav'), search=$('#search'), param=$('#param'), play=$('#play'), copy=$('#copy')
 const seek=$('#time'), reference=$('#reference').getContext('2d')
 const scene=$('#scene').getContext('2d'), compare=$('#compare')
-let viewport,active,time,last=0,speed=1,notice,lang=0
+let viewport,active,time,cycle=0,last=0,speed=1,notice,lang=0
 let running=!matchMedia('(prefers-reduced-motion: reduce)').matches
 try{lang=localStorage.getItem('game-terms-lang')==='en'?1:0}catch{}
 const tr=(zh,en)=>lang?en:zh
@@ -34,45 +34,49 @@ function list(){
  const current=nav.querySelector('[aria-current=true]')
  if(current&&!query)nav.scrollTop=current.offsetTop-nav.clientHeight/2
 }
+const melee=[42,0,280,120]
 const framing={
- hitstop:[80,48,172,66,39],
- knockback:[78,48,228,72,66],
- windup:[108,49,176,66],
- particles:[55,24,270,110,10],
- hitbox:[62,36,224,85],
- 'active-frames':[73,28,258,94],
- recovery:[72,38,237,82],
- hitstun:[20,38,307,82],
- iframes:[70,38,265,82],
- parry:[65,38,260,82],
- charge:[60,31,284,89],
- dot:[62,31,238,89],
- cooldown:[31,37,312,86],
+ hitstop:melee, windup:melee, recovery:melee,
+ knockback:[44,0,330,127],
+ particles:[31,0,320,134],
+ hitbox:[52,0,260,120],
+ 'active-frames':[57,0,266,120],
+ hitstun:melee,
+ iframes:[52,16,292,107],
+ parry:[48,16,280,107],
+ charge:[30,12,314,116],
+ dot:[39,16,254,111],
+ cooldown:[9,15,338,110],
  dash:[51,44,264,77],
- 'damage-numbers':[59,5,275,121],
+ 'damage-numbers':melee,
  squash:[58,15,268,106],
- zoom:[72,39,240,90],
- 'chip-bar':[46,0,292,126]
+ 'chip-bar':[28,0,320,126]
 }
 function frameScene(){
- const [left,top,width,height,pan=0]=framing[active.id]||[0,0,384,140]
- viewport={left,top,width,height,pan}
+ const [left,top,width,height]=framing[active.id]||[0,0,384,140]
+ const human=active.category===fight||active.category===combat||
+  ['damage-numbers','chip-bar','shake','zoom','vignette'].includes(active.id)
+ const scale=human?4:1
+ viewport={left,top,width,height,scale}
+ ctx.canvas.width=384*scale
+ ctx.canvas.height=140*scale
+ ctx.scale(scale,scale)
+ ctx.imageSmoothingEnabled=false
  for(const output of [reference,scene]){
-  output.canvas.width=width
-  output.canvas.height=height
+  output.canvas.width=width*scale
+  output.canvas.height=height*scale
  }
 }
-function draw(output,value,left){
+function draw(output,value){
  ctx.save()
  ctx.drawImage(backdrop,0,0)
  active.draw(time,value)
  ctx.restore()
- output.drawImage(ctx.canvas,-left,-viewport.top)
+ output.drawImage(ctx.canvas,-viewport.left*viewport.scale,-viewport.top*viewport.scale)
 }
 function render(){
- const left=viewport.left+Math.round(viewport.pan*clamp(time))
- if(!$('#baseline').hidden)draw(reference,active.baseline,left)
- draw(scene,+param.value,left)
+ if(!$('#baseline').hidden)draw(reference,active.baseline)
+ draw(scene,+param.value)
  seek.value=Math.round(time*1000)
  $('time').textContent=time.toFixed(2)+' s'
 }
@@ -134,6 +138,7 @@ function select(){
  $('#count').textContent=i+' / '+terms.length
  const {min,max,step,value}=active
  Object.assign(param,{min,max,step,value})
+ cycle=0
  time=running?0:1.12
  search.value=''
  toggleMenu(false)
@@ -183,7 +188,7 @@ compare.onclick=()=>{
 }
 param.oninput=update
 play.onclick=()=>playback(!running)
-$('#replay').onclick=()=>{time=0;playback(true);render()}
+$('#replay').onclick=()=>{cycle=0;time=0;playback(true);render()}
 $('#speed').onclick=()=>{
  speed=speed===1 ? 0.5 : speed===0.5 ? 0.25 : 1
  $('#speed').textContent=speed+'×'
@@ -207,7 +212,8 @@ copy.onclick=async()=>{
 }
 function tick(now){
  if(running){
-  time=(time+Math.min(.05,(now-last)/1000)*speed)%3
+  time+=Math.min(.05,(now-last)/1000)*speed
+  if(time>=3){time-=3;cycle++}
   render()
  }
  last=now

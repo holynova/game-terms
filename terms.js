@@ -50,69 +50,79 @@ entry('dash',["冲刺", "Dash"],move,
  for(let i=8;i>0;i--)hero(pos(t-i*.05),106,.45-i*.05)
  hero(pos(t),106)
 })
-function strike(t,hold=0,force=30,size=32){
+function attackPhase(elapsed,windup,recovery,contact,follow=0){
+ const swing=Math.min(.28,windup*.42)
+ if(elapsed < -swing)return clamp((elapsed+windup)/(windup-swing))
+ if(elapsed < 0)return 1+clamp(1+elapsed/swing)
+ if(elapsed<contact)return 2+follow*elapsed/contact
+ return 3-(1-follow)*(1-clamp((elapsed-contact)/recovery))
+}
+function strike(t,{hold=0,force=30,size=32,windup=.8,recovery=.86,explain=false,scale=1}={}){
+ const elapsed=t-(.2+windup)
+ const motion=elapsed<0?elapsed:Math.max(0,elapsed-hold)
+ const knock=clamp(motion/.5)
+ const phase=attackPhase(motion,windup,recovery,.08,.07)
  ground()
- const d=t-1,u=Math.max(0,d-hold)
- hero(100+clamp(t)*78,106)
- foe(202+force*clamp(u/.5),106-arc(u/.5,force?13:0))
- if(d>=0&&u<.24)box(184,93,18,3,'white')
- if(size)spark(199,95,d<0?-1:u,size)
+ foe(218+force*knock,106-arc(knock,force?13:0))
+ fighter(218-73*scale,106,scale,phase)
+ if(size)spark(210,94,motion,size)
+ if(explain){
+  const state=t<.2?tr('就绪','Ready'):elapsed<0?tr('前摇','Windup'):
+   motion<.08?tr('命中','Impact'):phase<3?tr('后摇','Recovery'):tr('可再出招','Ready again')
+  tag(state,266,16,phase>=3?'#087660':motion>=0&&motion<.08?red:ink)
+ }
 }
 entry('hitstop',["命中停顿", "Hit Stop"],fight,
  ["攻击命中时，双方动作短暂停住。拉长停顿，就能看清接触和击退的分界。", "Both characters pause at contact. Watch when the enemy starts moving away in each scene."],
  ["重锤砸中怪物时，先让锤头停在接触点，再播放击飞动作。", "A heavy hammer hangs at the point of impact before the enemy flies back."],
  ["近战碰撞首次命中后冻结攻守双方 $，保留命中特效首帧。用独立计时器恢复动作再结算击退，确保同一挥击只造成一次伤害。", "Freeze both fighters for $ on the first melee hit. Hold the first impact frame, then resume knockback using an independent timer. Apply damage only once per swing."],
  ["冻结时长", "Freeze time"],[0,600,20,160,'ms',0],(t,v)=>{
- strike(t,v/1000);if(t>=1&&t<1+v/1000)tag(tr('冻结','Frozen'),192,52)
+ strike(t,{hold:v/1000});if(t>=1&&t<1+v/1000)tag(tr('冻结','Frozen'),265,16)
 })
 entry('knockback',["击退", "Knockback"],fight,
  ["命中会把目标沿受力方向推开。调大距离，观察两者之间多出了多少安全空间。", "An impact pushes the target away. Watch the gap that opens between the two characters."],
- ["挥盾推开贴身的敌人，给自己腾出喝药的空隙。", "A shield bash creates enough room to drink a potion."],
- ["盾击命中后将怪物沿远离玩家的水平方向推出 $，耗时半秒，附加小幅抛物线，撞墙截断位移。用标尺显示理论距离。", "Push the enemy $ away from the player over half a second with a low arc. Stop at walls and mark the intended distance."],
+ ["挥锤推开贴身的敌人，给自己腾出喝药的空隙。", "A hammer strike creates enough room to drink a potion."],
+ ["重锤命中后将怪物沿远离玩家的水平方向推出 $，耗时半秒，附加小幅抛物线，撞墙截断位移。用标尺显示理论距离。", "Push the enemy $ away from the player over half a second with a low arc. Stop at walls and mark the intended distance."],
  ["击退距离", "Push distance"],[0,140,10,80,'px',0],(t,v)=>{
- strike(t,0,v)
- if(t>=1){box(202,110,v,2,gold);tag(v+' px',202+v/2,54)}
+ strike(t,{force:v})
+ if(t>=1){box(218,110,v,2,gold);tag(v+' px',218+v/2,54)}
 })
-entry('windup',["攻击前摇", "Attack Windup"],fight,
- ["发起攻击到伤害生效之间的准备动作。前摇越长，对手留给你的反应时间越多。", "The delay before an attack lands gives the player time to react. Watch the red warning before the leap."],
- ["怪物跃起前先闪红并蓄力，玩家可以读出进攻意图，及时闪避。", "A monster telegraphs its pounce so the player can dodge."],
- ["让怪物锁定目标位置，闪红预警 $ 后向前扑击，抵达时判定一次伤害。前摇阶段不造成伤害。", "Lock the target position, display a red warning for $, then pounce. Deal damage once on arrival and never during the warning."],
- ["预警时长", "Warning time"],[0,1500,50,800,'ms',0],(t,v)=>{
- ground();hero(150,106)
- const d=t-.4-v/1000
- if(t>=.4&&d<0){box(140,103,100,3,red);tag(tr('准备扑击','Incoming'),240,56,'#be341c')}
- foe(240-72*clamp(d/.22),106-arc(d/.22,26));spark(161,95,d-.22,22)
-})
+entry('windup',['攻击前摇','Attack Windup'],fight,
+ ['从按下攻击键到首次产生攻击判定的时间。观察双手提锤、重心后移和加速下砸。','Windup lasts from the attack input to the first active hit. Watch the grip rise, the weight shift back and the hammer accelerate downward.'],
+ ['两次攻击同时开始。前摇较长的一方还在举锤，给对手留下更长的闪避时间。','Both fighters start on the same cue. A longer windup gives the opponent more time to dodge before the hammer lands.'],
+ ['双脚固定站位，双手持重锤。按下攻击后用 $ 完成屈膝、提锤、转髋和下砸，挥落末段加速。接触前关闭伤害判定，命中后只结算一次。','Plant both feet. Take $ from input to contact, bending the knees, lifting a two-handed hammer, turning the hips and accelerating into the strike. Deal damage once at contact, never during the lift.'],
+ ['前摇时长','Windup'],[450,1500,50,1150,'ms',450],(t,v)=>strike(t,{windup:v/1000,explain:true}))
 entry('particles',["命中粒子", "Hit Particles"],fight,
  ["碰撞点迸出的碎片能指明攻击落在哪里。扩散过远会盖住战斗信息。", "Sparks mark the point of contact. A wide spray can obscure the fight."],
  ["刀刃撞上盔甲时，短促的火星让玩家知道这一击被挡住了。", "A burst of sparks where a blade meets armor signals a blocked attack."],
  ["命中时在接触点生成 16 枚橙黄火星，交错两档半径，基准扩散尺度为 $。加入重力和半秒的缩小消失过程，结束后回收粒子。", "Spawn 16 orange and yellow sparks at impact with two alternating radii based on $. Apply gravity and shrink them over half a second, then recycle them."],
- ["扩散尺度", "Spread"],[0,75,5,50,'px',0],(t,v)=>strike(t,0,30,v))
+ ["扩散尺度", "Spread"],[0,75,5,50,'px',0],(t,v)=>strike(t,{size:v}))
 entry('shake',["镜头震动", "Screen Shake"],view,
  ["冲击瞬间让画面偏离原位，再迅速衰减。留意远山和界面文字的相对位置。", "The camera shifts on impact and quickly settles. Compare the mountains with the fixed interface."],
- ["落石撞地时让场景抖一下，界面保持固定，玩家仍然能看清血量。", "A falling boulder shakes the scene while the health display stays readable."],
+ ["重锤命中时让场景抖一下，界面保持固定，玩家仍然能看清血量。", "A hammer strike shakes the scene while the health display stays readable."],
  ["命中时对世界镜头施加最大 $ 的双轴振动，半秒内线性衰减到零，预留画面边缘并固定界面层。提供零振幅选项。", "Shake the world on both axes up to $ on impact. Decay linearly over half a second, overscan the edges and keep the interface fixed. Support zero amplitude."],
  ["振幅", "Amplitude"],[0,12,1,5,'px',0],(t,v)=>{
  const a=t<1?0:v*clamp(1-(t-1)*2)
- ctx.save();ctx.translate(-20+Math.sin(t*86)*a,-14+Math.cos(t*68)*a);ctx.scale(1.11,1.2)
- landscape();strike(t);ctx.restore();tag('HP  100',62,14)
+ ctx.save();ctx.translate(Math.sin(t*86)*a,Math.cos(t*68)*a)
+ ctx.save();ctx.translate(-14,-14);ctx.scale(1.08,1.2);landscape();ctx.restore();strike(t);ctx.restore();tag('HP  100',62,14)
 })
 entry('parallax',["视差滚动", "Parallax Scrolling"],view,
  ["镜头向前移动时，近处的景物掠过得快，远处的山移动得慢，平面就有了纵深。", "Nearby scenery moves faster than distant mountains. Compare the layers at the same running speed."],
  ["奔跑时，脚下的路标迅速向后退，远山则像一直陪在身旁。", "As the cat runs, the markers rush past while the far hills barely move."],
- ["地面以 120 px/s 左移。按 $ 的强度，从各层同速过渡到远、中、近山分别以地面速度的 15%、35%、65% 移动。保持角色居中。", "Scroll the ground at 120 px/s. Blend by $ from uniform motion to mountain layers moving at 15%, 35% and 65% of ground speed. Keep the runner centered."],
+ ["地面以 120 px/s 左移。按 $ 的强度，从各层同速过渡到远、中、近景分别以地面速度的 15%、35%、65% 移动，前景草叶以 125% 掠过。保持角色居中。", "Scroll the ground at 120 px/s. Blend by $ from uniform motion to layers moving at 15%, 35% and 65% of ground speed, with foreground grass at 125%. Keep the runner centered."],
  ["景深强度", "Depth"],[0,100,5,100,'%',0],(t,v)=>{
- landscape(t*120,v/100);ground()
- for(let i=0;i<6;i++)box(i*80-t*120%80,101,4,7,gold)
- hero(192,106-3*Math.abs(Math.sin(t*120*.08)))
+ const scroll=(t+cycle*3)*120
+ landscape(scroll,v/100);scrollingGround(scroll,v/100)
+ for(let i=0;i<6;i++)box(i*80-scroll%80,101,4,7,gold)
+ hero(192,106-3*Math.abs(Math.sin(scroll*.08)))
 })
 entry('zoom',["镜头推近", "Camera Zoom"],view,
  ["围绕动作焦点扩大画面中的主体，短暂减少周围环境占比。", "The view closes in on the action, briefly hiding the edges of the scene."],
  ["打出最后一击时，镜头向接触点推近，击退后平滑恢复。", "Zoom in on the finishing blow, then ease back during knockback."],
- ["在命中前半秒开始向接触点推近，命中瞬间达到 $ 放大倍率，再用半秒回到原构图。保持接触点在屏幕中的位置固定。", "Start zooming half a second before contact, peak at $ on impact, then restore the view over half a second. Keep the contact point anchored."],
+ ["在命中前半秒开始向接触点推近，命中瞬间达到 $ 放大倍率，再用半秒回到原构图。始终让人物全身和武器留在画面内。", "Start zooming half a second before contact, peak at $ on impact, then restore the view over half a second. Keep the full figure and weapon in view."],
  ["峰值倍率", "Peak zoom"],[1,2,.1,1.6,'×',1],(t,v)=>{
  const z=1+arc(t-.5,v-1)
- ctx.save();ctx.translate(192,95);ctx.scale(z,z);ctx.translate(-192,-95);landscape();strike(t);ctx.restore()
+ ctx.save();ctx.translate(192,75);ctx.scale(z,z);ctx.translate(-192,-75);landscape();strike(t,{scale:.68});ctx.restore()
 })
 entry('squash',["挤压与拉伸", "Squash and Stretch"],view,
  ["起跳时拉长，落地时压扁，再恢复原形。相反方向的缩放能维持角色的体积感。", "Stretch on takeoff and flatten on landing. Inverse scaling on the other axis preserves apparent volume."],
