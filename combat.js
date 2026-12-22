@@ -23,15 +23,15 @@ entry('hitbox',['攻击判定框','Hitbox'],combat,
  ['攻击宽度','Reach'],[15,110,1,65,'px',35],(t,v)=>{
  ground()
  const d=t-1
- foe(212)
+ monster(202,106,1,d,v>=57?d:-1)
  fighter(145,106,1,attackPhase(d,.8,.7,.5),'spear')
- box(202,86,20,20,'#7ceaff80')
+ box(202,60,62,46,'#7ceaff80')
  if(d>=0&&d<.5){
-  box(145,84,v,20,'#ff462a77')
-  box(145+v-1,84,1,20,red)
+  box(145,67,v,20,'#ff462a77')
+  box(145+v-1,67,1,20,red)
  }
  if(d>=0)result(v>=57,246,18)
- if(v>=57)spark(202,94,d,24)
+ if(v>=57)spark(202,77,d,24)
 })
 entry('active-frames',['攻击生效帧','Active Frames'],combat,
  ['只有在生效帧内武器才具有攻击判定。枪仍伸在前方，伤害窗口却可能已经关闭。','The weapon only deals damage during its active frames. The damage window can close while the spear is still extended.'],
@@ -40,15 +40,15 @@ entry('active-frames',['攻击生效帧','Active Frames'],combat,
  ['生效帧数','Frames'],[0,36,1,24,'',8],(t,v)=>{
  ground()
  const d=t-.8
- foe(212)
+ monster(202,106,1,d,v>12?t-1:-1)
  fighter(145,106,1,attackPhase(d,.65,.7,.6),'spear')
- if(t<1)box(200,77,4,29,'#7ceaff')
+ if(t<1)box(200,56,4,50,'#7ceaff')
  if(d>=0&&t<.8+v/60){
-  box(191,91,13,5,gold)
+  box(191,74,13,5,gold)
   tag(tr('生效中','Active'),254,17,teal)
  }
  if(t>=1)result(v>12,254,39)
- if(v>12)spark(202,94,t-1,26)
+ if(v>12)spark(202,77,t-1,26)
 })
 entry('recovery',['攻击后摇','Attack Recovery'],combat,
  ['攻击判定结束后，到角色能再次行动前的时间。观察锤头下沉、双腿卸力和双手提锤复位。','Recovery begins when the active hit ends and lasts until the next action is allowed. Watch the knees absorb the weight and the hands lift the hammer back into guard.'],
@@ -63,8 +63,8 @@ entry('hitstun',['受击硬直','Hitstun'],combat,
  strike(t,{force:0})
  const d=t-1-v/1000
  if(t>=1)tag(d<0?tr('硬直','Stunned'):tr('反击','Counter'),252,23)
- if(d>=0&&d<.42)orb(210-140*d,94-40*d)
- if(d>=.42)spark(151,77,d-.42,22)
+ if(d>=0&&d<.42)orb(194-110*d,77-16*d)
+ if(d>=.42)spark(148,70,d-.42,22)
 })
 entry('iframes',['无敌帧','Invincibility Frames'],combat,
  ['受伤后的一段时间内，后续攻击无法再扣血。','A brief period of immunity after taking damage blocks subsequent hits.'],

@@ -47,9 +47,7 @@ function tag(text,x,y,color=ink){
   ctx.fillText(text,x+6,Math.round(y+8+size*.33))
 }
 function foe(x,y=106){
-  disc(x,y-9,10,ink);disc(x,y-10,8,'#a961b2')
-  box(x-9,y-8,19,7,ink)
-  box(x-5,y-9,2,4,gold);box(x+1,y-9,2,4,gold)
+  monster(x-15,y,.5,0,-1)
 }
 function spark(x,y,t,r){
   if(t<0||t>.5)return

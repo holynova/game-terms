@@ -1,0 +1,103 @@
+const monster=(()=>{
+ const outline='#1a122b',fur='#382446',shadow='#251933',plate='#654178',rim='#b08bbc'
+ const ivory='#fff4cb',bone='#cf9973',ember='#ff7546'
+ const paths=new Map()
+ function paint(color,d,stroke=0){
+  if(!paths.has(d))paths.set(d,new Path2D(d))
+  const shape=paths.get(d)
+  ctx.fillStyle=color
+  ctx.fill(shape)
+  if(stroke){
+   ctx.lineWidth=stroke
+   ctx.strokeStyle=outline
+   ctx.stroke(shape)
+  }
+ }
+ function paw(x,y,far){
+  ctx.save()
+  ctx.translate(x,y)
+  paint(far?shadow:fur,'M-5 0 Q-5 -4 -2 -5 L3 -6 L5 -2 L4 0Z',1)
+  paint(far?bone:ivory,'M-6 0 Q-5 -3 -3 -3 L-3.5 0 Z M-2.5 0 Q-2 -3 0 -3 L.5 0 Z M1.5 0 Q2 -2.4 3 -2 L4 0Z')
+  ctx.restore()
+ }
+ function armor(){
+  paint(fur,'M14 20 L21 9 L34 10 Q39 15 48 15 Q55 15 56 22 L52 27 Q44 25 35 31 L24 34 L19 31Z',1.4)
+  paint(shadow,'M21 25 L35 22 L45 22 L35 28 L39 28 L27 34 L20 33Z')
+  paint(plate,'M40 18 Q45 13 54 12 L52 16 L58 16 L54 21 L48 23Z',1)
+  paint(rim,'M43 17 L53 13 L49 16Z')
+  paint(plate,'M29 14 L46 8 L43 14 L49 13 L43 19 L37 21Z',1.2)
+  paint(rim,'M32 14 L45 9 L40 13Z')
+  paint(ember,'M35 20 L45 15 L40 20 L37 23 Z')
+  paint(plate,'M16 17 Q18 7 26 4 L25 8 L38 1 L35 9 L41 7 L36 17 L30 25 L22 29Z',1.3)
+  paint(rim,'M18 14 L25 5 L24 10 L37 2.5 L32 9 L26 12 L26 10Z')
+  paint(fur,'M23 22 L37 11 L32 20 L37 17 L31 26 L24 30Z')
+  paint(ember,'M26 19 L35 13 L31 18 L29 18 L26 23Z')
+  paint(ivory,'M27 19 L33 15 L28 20Z')
+ }
+ function head(bite){
+  paint(bone,'M11 16 Q3 13 2 3 Q6 9 15 9Z',1)
+  paint(ivory,'M3 5 L11 10 L8 11Z')
+  paint(fur,'M.5 17 L7 15 L11 10 L18 9 L27 6 L25 13 L31 12 L26 20 L30 19 L23 29 L19 27 L15 32 L12 26 L4 24Z',1.3)
+  paint(shadow,'M6 18 L17 15 L24 13 L19 19 L24 18 L18 26 L14 25 L9 22Z')
+  paint(plate,'M18 13 L26 7 L23 14 L28 14 L21 18Z')
+  paint(ember,'M21 14 L25 9 L23 13Z')
+  ctx.save()
+  ctx.translate(15,22)
+  ctx.rotate(-bite)
+  paint(outline,'M-11 3 L-11 -4 L0 -4 L1 1Z')
+  paint(fur,'M-12 1 L-3 -2 L3 -2 L0 4 L-9 6 L-12 5Z',1)
+  paint(ivory,'M-11 4 L-10 0 L-9 3 L-7 0 L-6 3 L-4 0 L-3 2Z')
+  ctx.restore()
+  paint(outline,'M2 21 L14 18 L18 19 L11 23 L3 25Z')
+  paint(ivory,'M4 21 L8 20 L6 26 Z M9 20 L12 19 L11 22Z M13 19 L17 18 L14 21Z')
+  paint(plate,'M0 17 L7 14 L11 11 L16 12 L10 19 L4 21 L1 20Z',.8)
+  paint(outline,'M0 17 L5 17 L2 20 L.5 20Z M6 12 L18 11 L15 17 L10 17Z')
+  paint(rim,'M1 17 L7 14 L8 15Z')
+  paint('#ff4533','M8 13 L18 11 L15 17 L11 17Z')
+  paint('#ffcf36','M9 14 L17 12 L14 16 L11 16Z')
+  paint('#fffad9','M10 14 L15 13 L12 16Z')
+  paint(plate,'M5 10 L10 7 L18 8 L21 11 L12 14 L6 12Z',.85)
+  paint(rim,'M5 10 L10 8 L16 9 L9 10 L13 13Z')
+  paint(bone,'M18 15 Q9 9 9 .5 Q14 7 22 7 L24 11 L22 15Z',1)
+  paint(ivory,'M10 2.5 Q15 8 22 7.6 L19 11 Q12 8 10 2.5Z')
+  paint('#986053','M15 12 L17 8 L16 13Z M19 15 L21 8 L21 14Z')
+  paint(plate,'M17 20 L26 16 L19 24 L20 21 L15 24Z')
+  paint(rim,'M17 20 L25 17 L20 20Z')
+ }
+ return function monster(x,y,scale=1,t=0,hitAge=-1){
+  const breath=Math.sin(t*Math.PI*4/3)
+  const recoil=hitAge<0||hitAge>.48?0:Math.sin(Math.PI*(hitAge/.48)**.55)*(1-hitAge/.48)
+  ctx.save()
+  ctx.lineJoin='round'
+  ctx.translate(x,y)
+  ctx.scale(scale,scale)
+  paint('#1e122955','M5 0 Q32 -4 61 0 Q32 4 5 0')
+  ctx.transform(1,0,-.16*recoil,1+.017*breath-.09*recoil,0,0)
+  ctx.translate(0,-46)
+  paint(shadow,'M12 45 L14 35 L13 24 L23 24 L22 32 L17 42 L17 45Z M34 23 L44 20 L42 30 L46 35 L41 44 L35 44 L39 37 L33 32Z',1)
+  paw(14,45,true)
+  paw(38,45,true)
+  ctx.save()
+  ctx.translate(51,21)
+  ctx.rotate(.12*breath-.34*recoil)
+  paint(plate,'M0 -2 Q8 -2 9 -12 L12 -7 L10 -8 Q12 2 1 5Z',1.1)
+  paint(ember,'M5 -1 L9 -8 L8 -3Z')
+  ctx.restore()
+  armor()
+  paint(fur,'M44 18 Q56 14 56 25 L55 32 L61 34 L58 43 L52 43 L54 37 L45 33 Q39 28 44 18Z',1.2)
+  paint(plate,'M42 25 Q42 18 54 18 L51 21 L56 21 L53 29 L48 33 L49 28 L45 30Z',.9)
+  paint(rim,'M43 25 Q44 19 53 19 L45 23Z')
+  paint(ember,'M47 26 L54 23 L49 27Z')
+  paw(55,46,false)
+  paint(fur,'M24 24 L33 19 L32 31 L34 30 L28 42 L21 44 L24 35 L21 30Z',1.2)
+  paint(plate,'M23 27 L35 21 L32 30 L34 29 L28 37 L22 36 L24 32 L20 33Z',1)
+  paint(rim,'M22 31 L24 27 L34 22 L26 29Z')
+  paint(ember,'M25 32 L32 28 L27 34Z')
+  paw(24,46,false)
+  ctx.translate(18+2*recoil,20+.4*breath)
+  ctx.rotate(-.025*breath-.29*recoil)
+  ctx.translate(-18,-20)
+  head(.13+.05*breath+.3*recoil)
+  ctx.restore()
+ }
+})()

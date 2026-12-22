@@ -57,15 +57,15 @@ function attackPhase(elapsed,windup,recovery,contact,follow=0){
  if(elapsed<contact)return 2+follow*elapsed/contact
  return 3-(1-follow)*(1-clamp((elapsed-contact)/recovery))
 }
-function strike(t,{hold=0,force=30,size=32,windup=.8,recovery=.86,explain=false,scale=1}={}){
+function strike(t,{target=196,hold=0,force=30,size=32,windup=.8,recovery=.86,explain=false,scale=1}={}){
  const elapsed=t-(.2+windup)
  const motion=elapsed<0?elapsed:Math.max(0,elapsed-hold)
  const knock=clamp(motion/.5)
  const phase=attackPhase(motion,windup,recovery,.08,.07)
  ground()
- foe(218+force*knock,106-arc(knock,force?13:0))
- fighter(218-73*scale,106,scale,phase)
- if(size)spark(210,94,motion,size)
+ monster(target+force*knock,106-arc(knock,force?13:0),scale,motion,motion)
+ fighter(target-64*scale,106,scale,phase)
+ if(size)spark(target+2*scale,106-40*scale,motion,size)
  if(explain){
   const state=t<.2?tr('就绪','Ready'):elapsed<0?tr('前摇','Windup'):
    motion<.08?tr('命中','Impact'):phase<3?tr('后摇','Recovery'):tr('可再出招','Ready again')
@@ -84,8 +84,8 @@ entry('knockback',["击退", "Knockback"],fight,
  ["挥锤推开贴身的敌人，给自己腾出喝药的空隙。", "A hammer strike creates enough room to drink a potion."],
  ["重锤命中后将怪物沿远离玩家的水平方向推出 $，耗时半秒，附加小幅抛物线，撞墙截断位移。用标尺显示理论距离。", "Push the enemy $ away from the player over half a second with a low arc. Stop at walls and mark the intended distance."],
  ["击退距离", "Push distance"],[0,140,10,80,'px',0],(t,v)=>{
- strike(t,{force:v})
- if(t>=1){box(218,110,v,2,gold);tag(v+' px',218+v/2,54)}
+ strike(t,{target:168,force:v})
+ if(t>=1){box(168,110,v,2,gold);tag(v+' px',168+v/2,35)}
 })
 entry('windup',['攻击前摇','Attack Windup'],fight,
  ['从按下攻击键到首次产生攻击判定的时间。观察双手提锤、重心后移和加速下砸。','Windup lasts from the attack input to the first active hit. Watch the grip rise, the weight shift back and the hammer accelerate downward.'],
