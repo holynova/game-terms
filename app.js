@@ -14,6 +14,10 @@ backdrop.getContext('2d').drawImage(ctx.canvas,0,0)
 
 const category=$('#category')
 const contexts={
+ 'MOBA 与兵线':['MOBA 游戏','a MOBA','推塔 对线 英雄'],
+ '角色与属性':['角色扮演游戏','an RPG','RPG 数值 角色扮演'],
+ '赛车与竞速':['赛车游戏','a racing game','飙车 驾驶 racing'],
+ '潜行与侦察':['潜行游戏','a stealth game','潜入 隐身 AI'],
  '射击与枪械':['射击游戏','a shooter','FPS TPS 枪战 枪械'],
  '地图与关卡':['多人对战地图','a multiplayer map','关卡 战术 地图设计 level design'],
  '策略与塔防':['策略游戏','a strategy game','RTS TD 即时战略'],
@@ -29,7 +33,7 @@ function list(){
  let group=''
  terms.forEach((term,i)=>{
   if(!inCategory(term))return
-  if(![...term.name,...term.category,...term.definition,contexts[term.category[0]]?.[2]].join(' ').toLowerCase().includes(query))return
+  if(![term.id,...term.name,...term.category,...term.definition,contexts[term.category[0]]?.[2]].join(' ').toLowerCase().includes(query))return
   if(group!==term.category[lang]){
    group=term.category[lang]
    const title=document.createElement('h3')
@@ -96,7 +100,7 @@ function render(){
 }
 function format(v){
  const unit=active.unit
- return String(v)+(!unit||unit==='%'||unit==='×'?'':' ')+unit
+ return String(v)+(!unit||unit==='%'||unit==='×'||unit==='°'?'':' ')+unit
 }
 function update(){
  const single=$('#baseline').hidden

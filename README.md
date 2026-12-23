@@ -1,8 +1,8 @@
 # 游戏手感图鉴 · Game Feel Field Guide
 
-这是一份面向新手的游戏手感交互图鉴，内置 75 个常见术语的动态演示，方便你直观看出参数改动怎样影响动作反馈。你可以直接访问[在线体验](https://holynova.github.io/game-terms/)，或者用浏览器打开本地的 [index.html](index.html)，所有词条都支持离线运行。
+这是一份面向新手的游戏手感交互图鉴，内置 100 个常见术语的动态演示，方便你直观看出参数改动怎样影响动作反馈。你可以直接访问[在线体验](https://holynova.github.io/game-terms/)，或者用浏览器打开本地的 [index.html](index.html)，所有词条都支持离线运行。
 
-## 先试四种玩法
+## 按玩法选择演示
 
 在搜索框下方选择分类。左右箭头会在当前分类内循环，选择「全部分类」可恢复完整目录。每个词条都支持双语、慢放和参数化提示词。
 
@@ -10,6 +10,10 @@
 - **地图与关卡** · [瓶颈点](index.html#chokepoint)、[视线](index.html#sightline)和[绕侧](index.html#flank)。观察地形怎样影响通行和交火。
 - **策略与塔防** · [战争迷雾](index.html#fog-of-war)和[防御塔射程](index.html#tower-range)。对比侦察信息和火力覆盖。
 - **回合制与卡牌** · [手牌上限](index.html#hand-limit)。同样抽五张牌，手牌上限从五张变成三张时，最后两张会进入弃牌堆。
+- **MOBA 与兵线** · [补刀](index.html#last-hit)和[控线](index.html#freeze-lane)。比较出手时机和兵线停留位置。
+- **角色与属性** · [护甲](index.html#armor)、[生命偷取](index.html#lifesteal)和[斩杀线](index.html#execute)。观察一次攻击结算前后的生命值。
+- **赛车与竞速** · [制动距离](index.html#braking-distance)和[弯心](index.html#apex)。比较刹车终点和过弯路线。
+- **潜行与侦察** · [视野锥](index.html#vision-cone)、[警觉累积](index.html#detection)和[最后已知位置](index.html#last-known)。观察守卫如何发现、确认和追踪目标。
 
 ## 基本操作
 
@@ -35,9 +39,11 @@
 
 ## English Guide
 
-This guide turns 75 game feel terms into interactive visual demos so beginners can see how timing and tuning shape motion. Try the [Live Demo](https://holynova.github.io/game-terms/) or open [index.html](index.html) locally in a browser, then select **EN**. All 75 entries run offline.
+This guide turns 100 game feel terms into interactive visual demos so beginners can see how timing and tuning shape motion. Try the [Live Demo](https://holynova.github.io/game-terms/) or open [index.html](index.html) locally in a browser, then select **EN**. All 100 entries run offline.
 
 Use the category menu to browse [shooters](index.html#ttk), [map design](index.html#chokepoint), [strategy and tower defense](index.html#fog-of-war), or [turn-based card games](index.html#hand-limit). The arrow buttons cycle through the selected category. For time to kill, count the gaps between hits. Four hits at 600 rounds per minute take three intervals of 100 ms, measured from the first hit.
+
+Explore [last hits](index.html#last-hit), [armor](index.html#armor), [slipstreaming](index.html#slipstream), and [stealth detection](index.html#detection). Each prompt includes the current slider value and game genre.
 
 View A sits at the top as a fixed baseline, and the slider below lets you tune view B. Turn off **Compare** whenever you want a single view without losing your place. Reload the page to restore both views.
 

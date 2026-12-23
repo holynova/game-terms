@@ -15,7 +15,7 @@ async function test(browser,width){
  await p.goto(url+'#hitstop')
  assert.deepEqual(errors,[])
  const ids=await p.locator('nav a').evaluateAll(links=>links.map(link=>link.hash))
- assert.equal(new Set(ids).size,75)
+ assert.equal(new Set(ids).size,100)
  assert.equal(await p.getByRole('switch').getAttribute('aria-checked'),'true')
  await p.click('#compare')
  assert.equal(await p.locator('#reference').isVisible(),false)
@@ -106,6 +106,15 @@ async function test(browser,width){
       set(input,start)
      }
     }
+    if(location.hash==='#last-hit'){
+     for(const [hit,reward] of [[1150,'0'],[1200,'+30'],[1750,'+30'],[1800,'0']]){
+      if(!readouts(2400,hit).includes('金币 '+reward))issues.push('last hit '+hit)
+     }
+    }
+    if(location.hash==='#braking-distance'&&!readouts(2700,180).includes('90 px'))issues.push('stopping distance')
+    if(location.hash==='#detection'){
+     if(!readouts(2100,1000).includes('100%')||!readouts(2100,1200).includes('0%'))issues.push('alert threshold')
+    }
     if(location.hash==='#ttk'){
      for(const [ms,rpm,hp,duration] of [[500,600,75,0],[799,600,25,299],[800,600,0,300],[800,300,50,300],[1100,300,0,600],[2250,120,0,1500]]){
       const shown=readouts(ms,rpm)
@@ -167,10 +176,12 @@ async function test(browser,width){
   if(problems.length)errors.push([hash,...problems])
  }
  assert.deepEqual(errors,[])
- assert.equal(new Set(names).size,75)
+ assert.equal(new Set(names).size,100)
  const groups=[
   ['射击与枪械','ttk',6],['地图与关卡','chokepoint',8],
-  ['策略与塔防','fog-of-war',6],['回合制与卡牌','draw',5]
+  ['策略与塔防','fog-of-war',6],['回合制与卡牌','draw',5],
+  ['MOBA 与兵线','last-hit',8],['角色与属性','armor',7],
+  ['赛车与竞速','boost',5],['潜行与侦察','vision-cone',5]
  ]
  for(const [group,first,size] of groups){
   if(width<700)await p.click('#menu')
