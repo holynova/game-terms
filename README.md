@@ -2,9 +2,9 @@
 
 这是一份面向新手的游戏手感交互图鉴，内置 100 个常见术语的动态演示，方便你直观看出参数改动怎样影响动作反馈。你可以直接访问[在线体验](https://game-terms.xiaosang.cc/)或查看 [GitHub 仓库](https://github.com/holynova/game-terms)，也可以用浏览器打开本地的 [index.html](index.html)，所有词条与分享卡片都支持离线运行。
 
-![游戏手感图鉴桌面界面截图](assets/screenshot.png)
+![游戏手感图鉴动态封面：命中停顿、击杀时间 TTK 与范围伤害 A/B 对比](assets/demo.gif)
 
-![命中停顿 A/B 动态对比演示](assets/demo.gif)
+[下载高清无声演示视频 (MP4)](assets/demo.mp4)
 
 <table>
   <tr>

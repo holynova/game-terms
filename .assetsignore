@@ -14,6 +14,7 @@ wrangler.toml
 .gitignore
 .assetsignore
 assets/demo.gif
+assets/demo.mp4
 assets/qr.png
 assets/screenshot.png
 assets/screenshot-mobile.png
