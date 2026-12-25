@@ -1280,7 +1280,6 @@ html {
 }
 .directory .chooser,
 .choices,
-.steps,
 .advance,
 .related,
 .exercise,
@@ -1318,7 +1317,6 @@ html {
   background: var(--text);
 }
 .choices button:not(.current):hover,
-.steps a:hover,
 .syllabus a:hover {
   background: var(--tint);
   color: var(--accent);
@@ -1456,22 +1454,87 @@ html {
   display: none;
 }
 .steps {
-  flex-wrap: wrap;
-  gap: 4px 7px;
-  color: var(--dim);
-  font-size: 14px;
-  margin: 12px 0 18px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--line);
+  container-type: inline-size;
+  margin: 14px 0 18px;
 }
-.steps a {
-  padding: 6px 9px;
+.stepsCaption {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+.stepsCaption span {
+  font-size: 13px;
+  color: var(--dim);
+}
+.stepLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.stepLinks a {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 8px;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--sheet);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.stepLinks a span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 25px;
+  height: 25px;
+  background: var(--soft);
+  color: var(--dim);
+  font: 650 12px ui-monospace, Menlo, monospace;
   border-radius: 5px;
 }
-.steps a.active {
+.stepLinks a:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+.stepLinks a[aria-current] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.stepLinks a[aria-current] span {
+  background: var(--ink);
   color: var(--accent);
-  background: var(--tint);
-  font-weight: 650;
+}
+@container (max-width: 760px) {
+  .stepLinks:where(:has(a:nth-child(5))) a {
+    flex-basis: 30%;
+  }
+  .stepLinks a {
+    font-size: 14px;
+  }
+}
+@container (max-width: 600px) {
+  .stepLinks a {
+    flex-basis: 45%;
+    min-height: 44px;
+    gap: 7px;
+    padding: 6px;
+  }
+  .stepLinks a span {
+    width: 22px;
+    height: 22px;
+  }
 }
 .lesson {
   min-width: 0;
@@ -1611,15 +1674,6 @@ html {
 
   .directory .chooser {
     gap: 10px;
-  }
-  .steps {
-    margin: 10px 0 14px;
-    gap: 3px;
-    font-size: 13px;
-    padding-bottom: 10px;
-  }
-  .steps a {
-    padding: 6px;
   }
   .advance {
     font-size: 14px;

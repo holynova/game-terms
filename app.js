@@ -13,6 +13,7 @@
     replay: '<path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>',
     stack: '<path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/>',
     grid: '<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
+    flag: '<path d="M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0"/>',
     next: '<path d="M5 5v14l11-7zM19 5v14"/>',
     prev: '<path d="M19 5v14L8 12zM5 5v14"/>',
   }
@@ -326,12 +327,26 @@
     const step = p.steps.indexOf(selected)
     const next = p.steps[step + 1]
     const link = (href, label, cls) => '<a class="' + cls + '" href="#' + href + '">' + label + '</a>'
-    const stops =
-      p.steps
-        .map((t, i) => link('learn-' + t.id, name(t), !exercise && step === i ? 'active' : ''))
-        .join(ico('right', 14)) +
-      ico('right', 14) +
-      link('practice-' + (p.i + 1), tr('练习', 'Try it'), exercise ? 'active' : '')
+    const stops = [
+      ...p.steps.map((t, i) => ['learn-' + t.id, num(i + 1), name(t)]),
+      ['practice-' + (p.i + 1), ico('flag', 16), tr('动手练习', 'Try it')],
+    ]
+    const current = exercise ? p.steps.length : step
+    const navigation = `<nav class="steps" aria-labelledby="stepsTitle">
+      <div class="stepsCaption">
+        <strong id="stepsTitle">${tr('本课学习点', 'Lesson topics')}</strong>
+        <span>${tr('点击切换演示', 'Select a demo')}</span>
+      </div>
+      <div class="stepLinks">
+        ${stops
+          .map(
+            ([href, marker, label], i) =>
+              `<a href="#${href}"${current === i ? ' aria-current="step"' : ''}>
+                <span aria-hidden="true">${marker}</span>${label}</a>`,
+          )
+          .join('')}
+      </div>
+    </nav>`
     const title =
       '<div class="pathTitle"><h2>' +
       tr(...p.question) +
@@ -376,9 +391,7 @@
       pathMenu() +
       '<div class="lesson">' +
       title +
-      '<div class="steps">' +
-      stops +
-      '</div>' +
+      navigation +
       (exercise ? task : '') +
       content +
       '<div class="advance">' +
@@ -753,6 +766,7 @@
     window.scrollTo(0, scroll)
   }
   function route() {
+    const focusedStep = document.activeElement.closest('.steps a')
     cycle = 0
     if (view === 'grid') {
       gridScroll = scrollY
@@ -787,6 +801,7 @@
       gridScroll = 0
     }
     render(view === 'grid' ? gridScroll : 0)
+    if (focusedStep && lesson) q('.steps [aria-current]')?.focus({ preventScroll: true })
     if (view === 'grid') q('.choices').scrollTop = id === 'start' ? 0 : railScroll
   }
 

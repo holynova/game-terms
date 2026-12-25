@@ -65,6 +65,11 @@ const film = require('node:fs').existsSync(__dirname + '/film.js')
     await p.waitForSelector('.learning .steps')
     assert.equal(await p.locator('.syllabus a').count(), 7)
     assert.match(await p.textContent('.pathTitle h2'), film ? /穿帮/ : /飘/)
+    const second = p.locator('.steps a').nth(1)
+    await second.focus()
+    await p.keyboard.press('Enter')
+    await p.waitForSelector('.steps a:nth-child(2)[aria-current="step"]:focus')
+    assert.equal(await second.getAttribute('href'), await p.evaluate(() => location.hash))
     await p.click('.advance a')
     const hash = await p.evaluate(() => location.hash)
     await p.click('.lesson .extras a')
@@ -98,7 +103,11 @@ const film = require('node:fs').existsSync(__dirname + '/film.js')
           for (const w of words) {
             await go('#learn-' + w)
             if (
-              q('.steps .active')?.textContent !== tr(...book.get(w).name) ||
+              q('.steps [aria-current="step"]')?.hash !== '#learn-' + w ||
+              q('.lesson h1')?.textContent !== tr(...book.get(w).name) ||
+              [...document.querySelectorAll('.steps a')].some(
+                (a) => a.offsetHeight < 44 || a.scrollWidth > a.clientWidth,
+              ) ||
               !q('.live canvas') ||
               !q('.advance span')?.innerText
             )
