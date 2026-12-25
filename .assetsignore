@@ -10,6 +10,7 @@ README.md
 LICENSE
 verify.cjs
 learn.test.cjs
+dual.cjs
 wrangler.jsonc
 wrangler.toml
 .gitignore

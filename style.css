@@ -437,21 +437,6 @@ time {
 .bar .search {
   width: 240px;
 }
-.filters {
-  display: flex;
-  gap: 8px;
-}
-.filters button {
-  font-size: 14px;
-  padding: 8px 16px;
-  border-radius: 6px;
-  color: var(--dim);
-}
-.filters .on,
-.filters button:hover {
-  color: var(--bg);
-  background: var(--text);
-}
 .tiles {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -833,14 +818,6 @@ dialog .primary {
     order: -1;
     height: 36px;
   }
-  .filters {
-    gap: 4px;
-    flex-wrap: wrap;
-  }
-  .filters button {
-    padding: 6px 12px;
-    font-size: 13px;
-  }
   .tiles {
     gap: 12px;
   }
@@ -1158,36 +1135,11 @@ a {
   cursor: pointer;
   font-weight: 550;
 }
-.filters {
-  align-items: center;
-  flex-wrap: wrap;
-}
-.filters select {
-  font: inherit;
-  font-size: 14px;
-  font-weight: 550;
-  max-width: 156px;
-  color: var(--dim);
-  background: var(--bg);
-  border: none;
-  border-radius: 6px;
-  padding: 7px;
-  cursor: pointer;
-}
-.filters option {
-  color: var(--text);
-  background: var(--sheet);
-}
-.paging,
 footer,
 .extras {
   display: flex;
   align-items: center;
   gap: 14px;
-}
-.paging {
-  justify-content: center;
-  margin: 10px auto;
 }
 footer {
   margin: 18px auto 0;
@@ -1267,17 +1219,6 @@ footer a:hover {
   }
 }
 @media (max-width: 600px) {
-  .filters {
-    gap: 3px;
-  }
-  .filters button,
-  .filters select {
-    font-size: 12px;
-    padding: 7px 9px;
-  }
-  .filters select {
-    max-width: 108px;
-  }
   .tiles .tile canvas {
     aspect-ratio: 2.2;
     object-fit: cover;
@@ -1318,35 +1259,539 @@ footer a:hover {
   }
 }
 
-@media (max-width: 540px) {
-  .filters {
-    width: 100%;
-    gap: 1px;
-    justify-content: space-between;
+.shortName {
+  display: none;
+}
+body.film {
+  --dim: #696458;
+}
+::selection {
+  background: var(--accent);
+  color: var(--ink);
+}
+html {
+  scroll-padding: 70px 0;
+  scrollbar-color: var(--dim) var(--bg);
+}
+.directory,
+.learning {
+  margin: 24px auto;
+  max-width: 1200px;
+}
+.directory .chooser,
+.choices,
+.steps,
+.advance,
+.related,
+.exercise,
+.pathTitle,
+.score,
+.syllabus a {
+  display: flex;
+  align-items: center;
+}
+.chooser,
+.advance,
+.pathTitle,
+.score {
+  justify-content: space-between;
+  gap: 16px;
+}
+.choices {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
+}
+.choices button {
+  padding: 9px 14px;
+  font-size: 14px;
+  color: var(--dim);
+  border-radius: 6px;
+}
+.choices small,
+.score em {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.choices button.current {
+  color: var(--bg);
+  background: var(--text);
+}
+.choices button:not(.current):hover,
+.steps a:hover,
+.syllabus a:hover {
+  background: var(--tint);
+  color: var(--accent);
+}
+.directory .search {
+  width: 240px;
+  flex-shrink: 0;
+}
+#results {
+  min-width: 0;
+  margin-top: 20px;
+}
+.directory .tile canvas {
+  background: var(--soft);
+}
+.directory .open:focus-visible {
+  outline-offset: -3px;
+}
+.directory .tile .caption {
+  min-height: 44px;
+}
+.directory .tile .mini {
+  width: 32px;
+  height: 32px;
+  bottom: 6px;
+}
+.rail {
+  display: grid;
+  grid-template-columns: 186px minmax(0, 1fr);
+  gap: 12px 32px;
+  align-items: start;
+}
+.rail .chooser {
+  position: sticky;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-height: calc(100dvh - 24px);
+  gap: 12px;
+}
+.rail .search {
+  width: 100%;
+}
+.rail .choices {
+  display: block;
+  overflow: auto;
+  padding-right: 4px;
+}
+.rail .choices section {
+  margin-top: clamp(6px, calc(5vh - 33px), 14px);
+}
+.rail .choices b {
+  display: block;
+  margin: 0 10px 2px;
+  font-size: 12px;
+  color: var(--dim);
+  font-weight: 500;
+}
+.rail .choices button {
+  width: 100%;
+  justify-content: space-between;
+  padding: clamp(3px, calc(2vh - 12px), 7px) 10px;
+  text-align: left;
+}
+.rail #results {
+  margin: 0;
+}
+.rail .teaser {
+  grid-column: 2;
+}
+.rail .caption {
+  font-size: 16px;
+}
+.rail .tiles {
+  gap: 14px;
+}
+.related {
+  font-size: 14px;
+  color: var(--accent);
+  gap: 9px;
+  font-weight: 600;
+  margin: 8px 0 18px;
+  width: fit-content;
+}
+.related:hover,
+.lesson .extras a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.learning {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: clamp(22px, 4vw, 60px);
+  align-items: start;
+}
+.syllabus {
+  align-self: start;
+}
+.score {
+  padding: 4px 12px 12px;
+  color: var(--dim);
+  font-size: 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+.syllabus a {
+  min-height: 52px;
+  gap: 12px;
+  padding: 11px 12px;
+  line-height: 1.45;
+  border-radius: var(--radius);
+  font-weight: 550;
+}
+.syllabus a[aria-current] {
+  color: var(--accent);
+  background: var(--tint);
+}
+.syllabus em {
+  width: 18px;
+  flex-shrink: 0;
+  color: var(--dim);
+}
+.syllabus svg,
+.syllabus a[aria-current] em {
+  color: var(--accent);
+}
+.pathTitle h2 {
+  font-size: clamp(20px, 2.1vw, 30px);
+  letter-spacing: -0.025em;
+  margin: 0;
+  line-height: 1.3;
+}
+.pathTitle button {
+  display: none;
+}
+.steps {
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  color: var(--dim);
+  font-size: 14px;
+  margin: 12px 0 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.steps a {
+  padding: 6px 9px;
+  border-radius: 5px;
+}
+.steps a.active {
+  color: var(--accent);
+  background: var(--tint);
+  font-weight: 650;
+}
+.lesson {
+  min-width: 0;
+}
+.lesson h1 {
+  font-size: 23px;
+  letter-spacing: -0.02em;
+}
+.lesson .headline p {
+  font-size: 15px;
+  margin-top: 4px;
+}
+.lesson .headline {
+  margin: 0 0 14px;
+  gap: 16px;
+}
+.lesson .extras {
+  justify-content: flex-start;
+  margin: 5px 0 10px;
+}
+.lesson .extras a {
+  padding: 6px 0;
+}
+.advance,
+.exercise {
+  line-height: 1.65;
+  min-height: 52px;
+  gap: 12px;
+}
+.advance .primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.advance span {
+  max-width: 64ch;
+}
+.exercise {
+  font-weight: 550;
+  padding: 4px 0 12px;
+}
+.lesson #studio {
+  margin-top: 0;
+  margin-bottom: 15px;
+}
+.lesson .teaser {
+  margin-top: 20px;
+}
+@media (max-width: 1050px) {
+  .rail {
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: 20px;
   }
-  .filters button {
-    padding: 7px 5px;
-    flex: none;
+  .rail .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .filters select {
-    max-width: 84px;
-    padding: 5px 1px;
-    font-size: 12px;
+  .learning {
+    grid-template-columns: 224px minmax(0, 1fr);
   }
-  .filters:lang(en) {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+  .lesson .headline {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
   }
-  .filters:lang(en) select {
-    max-width: 100%;
-    grid-column: span 2;
+  .chooser {
+    flex-wrap: wrap;
   }
 }
-@media (max-width: 345px) {
-  .filters button {
-    padding-inline: 2px;
+@media (max-width: 780px) {
+  .directory,
+  .learning {
+    margin-top: 16px;
   }
-  .filters select {
-    max-width: 74px;
+  .learning,
+  .rail {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .syllabus,
+  .lesson,
+  .rail .chooser,
+  .rail #results {
+    width: 100%;
+  }
+  .syllabus {
+    display: none;
+    order: 0;
+  }
+  .learning.choosing .syllabus {
+    display: block;
+  }
+  .learning.choosing .lesson > *:not(.pathTitle) {
+    display: none;
+  }
+  .learning.choosing .lesson {
+    order: -1;
+  }
+  .pathTitle button {
+    display: inline-flex;
+    padding: 0 9px;
+    min-height: 34px;
+    font-size: 12px;
+  }
+  .pathTitle {
+    gap: 8px;
+  }
+  .rail .chooser {
+    position: static;
+    max-height: none;
+    gap: 10px;
+  }
+  .rail .choices {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px 8px;
+    padding: 0;
+    overflow: visible;
+  }
+  .rail .choices:lang(en) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rail .choices small {
+    font-size: 11px;
+    opacity: 0.86;
+    padding-left: 4px;
+    border-left: 1px solid var(--line);
+  }
+
+  .rail .choices section {
+    display: contents;
+  }
+  .rail .choices b {
+    display: none;
+  }
+
+  .directory .chooser {
+    gap: 10px;
+  }
+  .steps {
+    margin: 10px 0 14px;
+    gap: 3px;
+    font-size: 13px;
+    padding-bottom: 10px;
+  }
+  .steps a {
+    padding: 6px;
+  }
+  .advance {
+    font-size: 14px;
+    flex-wrap: wrap;
+  }
+  .advance .primary {
+    margin-left: auto;
+  }
+}
+@media (max-width: 620px) {
+  #app > header {
+    height: auto;
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 6px 12px;
+    padding-top: 12px;
+  }
+  #app > header .tabs {
+    grid-row: 2;
+    grid-column: 1/-1;
+    margin: 0;
+    gap: 24px;
+  }
+  #app > header .tabs button {
+    font-size: 14px;
+    padding: 10px 0;
+  }
+  #app > header .amount {
+    display: inline-flex;
+  }
+  #app > header .lang {
+    justify-self: end;
+  }
+  #app > header .lang svg {
+    display: block;
+  }
+  #app > header .brand b {
+    font-size: 18px;
+  }
+
+  .directory .tile .caption {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .lesson .headline {
+    gap: 12px;
+  }
+  .lesson h1 {
+    font-size: 21px;
+  }
+  .lesson .headline p {
+    font-size: 14px;
+  }
+  .lesson .actions {
+    flex-wrap: wrap;
+  }
+  .lesson .screen small {
+    display: flex;
+  }
+  .rail .tiles {
+    gap: 12px;
+  }
+}
+@media (max-width: 390px) {
+  .fullName {
+    display: none;
+  }
+  .shortName {
+    display: inline;
+  }
+  #app > header .tabs {
+    gap: 18px;
+  }
+  #app > header .tabs button {
+    font-size: 13px;
+  }
+}
+.score em {
+  width: auto;
+  white-space: nowrap;
+}
+@media (max-width: 780px) {
+  .rail .choices {
+    max-height: none;
+  }
+}
+.directory .tile {
+  scroll-margin-top: 106px;
+}
+@media (max-width: 780px) {
+  .directory .tile {
+    scroll-margin-top: 160px;
+  }
+  .learning.choosing .lesson .pathTitle button {
+    color: var(--accent);
+    background: var(--tint);
+  }
+}
+@media (max-width: 620px) {
+  .lesson .extras {
+    margin: 0;
+    min-height: 28px;
+    font-size: 12px;
+  }
+  .lesson .advance {
+    gap: 5px;
+  }
+  .lesson .headline {
+    margin-bottom: 10px;
+  }
+  .lesson .headline .actions button {
+    min-height: 32px;
+  }
+  .lesson .advance span {
+    font-size: 13px;
+  }
+}
+
+.rail .choices button span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rail .choices button:focus-visible {
+  outline-offset: -2px;
+}
+.rail .chooser {
+  justify-content: flex-start;
+}
+.rail .choices {
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 781px) and (max-height: 800px) {
+  .directory {
+    margin-top: 16px;
+  }
+  .rail .choices button {
+    padding-block: 3px;
+  }
+  .rail .choices section {
+    margin-top: 6px;
+  }
+  .rail .choices b {
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 780px) {
+  .rail .choices button {
+    font-size: 13px;
+    gap: 3px;
+    min-height: 34px;
+    padding: 6px;
+  }
+}
+@media (max-width: 560px) {
+  .rail .choices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px 6px;
+  }
+  .rail .choices:lang(en) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rail .choices button {
+    padding: 5px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 355px) {
+  .rail .choices button {
+    padding-inline: 3px;
+  }
+  .rail .choices small {
+    padding-left: 2px;
+    font-size: 10px;
   }
 }

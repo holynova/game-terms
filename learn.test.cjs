@@ -36,12 +36,10 @@ async function test(browser, width) {
         }),
       hash,
     )
-  assert.equal(await page.locator('.tile').count(), 9)
-  await page.click('[data-act="filter:group-0"]')
-  assert.ok((await page.locator('.tile').count()) >= 3)
-  await page.selectOption('#filter', 'all')
-  await page.click('[data-act="page:1"]')
-  assert.match(await page.innerText('.paging'), /2 \/ /)
+  assert.equal(await page.locator('.tile').count(), 112)
+  await page.click('.choices section button')
+  assert.ok((await page.locator('.tile').count()) > 3)
+  await page.click('[data-act="filter:all"]')
   await page.fill('#search', film ? '接不上' : '太飘')
   const match = film ? 'continuity' : 'jump-arc'
   await page.click('a.open[href="#' + match + '"]')

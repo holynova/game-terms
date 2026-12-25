@@ -57,16 +57,15 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let values = defaults(),
     items = initialMix.slice(),
-    filter = 'featured',
-    query = '',
-    page = 0
+    filter = 'all',
+    query = ''
   let view,
     selected,
     dispose,
     gridScroll = 0,
+    railScroll = 0,
     hover,
-    hoverStart = 0,
-    featuredTile
+    hoverStart = 0
   let clock = 0,
     paused = reduced.matches,
     compare = true,
@@ -75,8 +74,7 @@
     parts = [],
     total = 0,
     previousTime = -1
-  const pageSize = 9,
-    storage = storageKey + '-composition-v1'
+  const storage = storageKey + '-composition-v1'
   try {
     const saved = JSON.parse(localStorage.getItem(storage))
     if (Array.isArray(saved?.items)) {
@@ -122,8 +120,19 @@
       '<header>' +
       brand() +
       '<div class="tabs">' +
-      btn('home', tr('术语', 'Terms'), view === 'grid' || view === 'detail' ? 'on' : '') +
-      btn('mix', mixName() + '<em class="amount">' + items.length + '</em>', view === 'mix' ? 'on' : '') +
+      btn('home', tr('查词典', 'Dictionary'), !lesson && (view === 'grid' || view === 'detail') ? 'on' : '') +
+      btn('learn', tr('按问题学', 'Guides'), lesson ? 'on' : '') +
+      btn(
+        'mix',
+        '<span class="fullName">' +
+          mixName() +
+          '</span><span class="shortName">' +
+          tr('组合', 'Mix') +
+          '</span><em class="amount">' +
+          items.length +
+          '</em>',
+        view === 'mix' ? 'on' : '',
+      ) +
       '</div>' +
       btn(
         'language',
@@ -146,41 +155,249 @@
       ' ↗</a></footer>'
     )
   }
-  function filters() {
-    const buttons = [
-      ['featured', tr('精选', 'Featured')],
-      ...featureGroups.map((g, k) => ['group-' + k, tr(...g)]),
-    ]
-    const options = [
-      ['all', tr('全部术语', 'All terms')],
-      ...categories
-        .filter((g) => !featureGroups.some((f) => g[0] === f[0]))
-        .map((g) => [g[0], tr(...g).replace('MOBA 与兵线', '推塔与兵线')]),
-    ]
-    const active = options.some(([k]) => filter === k) && !query
+  const families = sections.map(([zh, en, keys]) => ({
+    label: [zh, en],
+    groups: keys.split(' ').map((k) => categories.find((g) => g[0].replaceAll(' ', '') === k)),
+  }))
+  const groupOf = (t) => newGroups[t.id] || original.get(t.id)?.category[0]
+  const byCategory = new Map(categories.map(([key]) => [key, []]))
+  for (const term of library) byCategory.get(groupOf(term)).push(term)
+  const featured = library.filter((t) => t.featured)
+  const categoryName = (g) => tr(...g).replace('MOBA 与兵线', '推塔与兵线')
+  const paths = lessons.map(([zh, en, keys, cnHints, enHints, task, enTask, exercise], i) => ({
+    i,
+    question: [zh, en],
+    steps: keys.split(' ').map((k) => book.get(k)),
+    hints: [cnHints.split('|'), enHints.split('|')],
+    task: [task, enTask],
+    exercise,
+  }))
+  const progressKey = 'game-learning'
+  let finished = new Set(),
+    resume = {},
+    last = 0,
+    lesson,
+    exercise = false
+  try {
+    const old = JSON.parse(localStorage.getItem(progressKey) || '[]')
+    finished = new Set(old.filter((i) => paths[i]))
+    const data = JSON.parse(localStorage.getItem(progressKey + '-place')) || {}
+    if (paths[data.last]) last = data.last
+    else last = paths.findIndex((p) => !finished.has(p.i))
+    if (last < 0) last = 0
+    if (data.resume && typeof data.resume === 'object') resume = data.resume
+  } catch {}
+  function remember() {
+    try {
+      localStorage.setItem(progressKey, JSON.stringify([...finished]))
+      localStorage.setItem(progressKey + '-place', JSON.stringify({ last, resume }))
+    } catch {}
+  }
+  function destination(p) {
+    const key = resume[p.i]
+    if (key === 'practice') return 'practice-' + (p.i + 1)
+    return 'learn-' + (p.steps.find((t) => t.id === key) || p.steps[0]).id
+  }
+  function topicFor(t) {
+    return paths.find((p) => p.steps.includes(t))
+  }
+  function relevant(list) {
+    if (!query.trim()) return ''
+    const path =
+      paths.find((p) => p.question.some((s) => normalize(s).includes(normalize(query)))) || topicFor(list[0])
+    return path ? relatedLink(path) : ''
+  }
+  function relatedLink(path, term) {
+    if (!path) return ''
+    const id = term ? 'learn-' + term.id : destination(path)
     return (
-      '<div class="filters">' +
-      buttons.map(([id, label]) => btn('filter:' + id, label, filter === id && !query ? 'on' : '')).join('') +
-      '<select id="filter" class="' +
-      (active ? 'on' : '') +
-      '" aria-label="' +
-      tr('分类', 'Category') +
-      '"><option disabled ' +
-      (!active ? 'selected' : '') +
-      '>' +
-      tr('更多分类', 'Browse') +
-      '</option>' +
-      options
-        .map(
-          ([k, v]) =>
-            '<option value="' + k + '" ' + (active && k === filter ? 'selected' : '') + '>' + v + '</option>',
-        )
-        .join('') +
-      '</select></div>'
+      '<a class="related" href="#' +
+      id +
+      '">' +
+      ico('stack', 17) +
+      tr(...path.question) +
+      ico('right', 15) +
+      '</a>'
     )
   }
+  function results() {
+    if (query.trim()) return lookup(query)
+    if (filter === 'all') return library
+    if (filter === 'featured') return featured
+    return byCategory.get(filter)
+  }
+  function filters() {
+    const option = (key, label, entries) => {
+      const on = filter === key && !query.trim()
+      return btn(
+        'filter:' + key,
+        '<span>' + label + '</span><small>' + entries.length + '</small>',
+        on ? 'current' : '',
+        '',
+        'aria-pressed="' + on + '"',
+      )
+    }
+    const groups = families.map(
+      ({ label, groups }) =>
+        '<section><b>' +
+        tr(...label) +
+        '</b>' +
+        groups.map((g) => option(g[0], categoryName(g), byCategory.get(g[0]))).join('') +
+        '</section>',
+    )
+    return (
+      '<nav class="choices" aria-label="' +
+      tr('术语分类', 'Categories') +
+      '">' +
+      option('all', tr('全部', 'All'), library) +
+      option('featured', tr('精选', 'Featured'), featured) +
+      groups.join('') +
+      '</nav>'
+    )
+  }
+  function tiles() {
+    const list = results()
+    const lead = relevant(list)
+    if (!list.length && lead) return lead
+    if (!list.length)
+      return (
+        '<div class="empty">' +
+        tr('没找到这个词', 'No terms found') +
+        btn('reset', tr('显示全部', 'Show all'), 'soft') +
+        '</div>'
+      )
+    const card = (t) =>
+      '<article class="tile"><a class="open" href="#' +
+      t.id +
+      '"><div class="image">' +
+      thumb(t) +
+      ('<span class="stat">' + valueOf(t) + '</span>') +
+      '</div><div class="caption"><em>' +
+      num(library.indexOf(t) + 1) +
+      '</em>' +
+      name(t) +
+      '</div></a>' +
+      addBtn(t, true) +
+      '</article>'
+    return lead + '<div class="tiles">' + list.map(card).join('') + '</div>'
+  }
+  function gallery() {
+    return (
+      '<main class="directory rail"><div class="chooser">' +
+      searchBar() +
+      filters() +
+      '</div><div id="results">' +
+      tiles() +
+      '</div>' +
+      teaser() +
+      '</main>'
+    )
+  }
+  function pathMenu() {
+    return (
+      '<nav class="syllabus" aria-label="' +
+      tr('按问题学', 'Guides') +
+      '"><div class="score">' +
+      tr('学习进度', 'Progress') +
+      '<em>' +
+      finished.size +
+      ' / ' +
+      paths.length +
+      '</em></div>' +
+      paths
+        .map(
+          (p) =>
+            '<a href="#' +
+            destination(p) +
+            '" ' +
+            (lesson === p ? 'aria-current="step"' : '') +
+            '><em>' +
+            (finished.has(p.i) ? ico('tick', 16) : num(p.i + 1)) +
+            '</em>' +
+            tr(...p.question) +
+            '</a>',
+        )
+        .join('') +
+      '</nav>'
+    )
+  }
+  function lessonPage() {
+    const p = lesson
+    const step = p.steps.indexOf(selected)
+    const next = p.steps[step + 1]
+    const link = (href, label, cls) => '<a class="' + cls + '" href="#' + href + '">' + label + '</a>'
+    const stops =
+      p.steps
+        .map((t, i) => link('learn-' + t.id, name(t), !exercise && step === i ? 'active' : ''))
+        .join(ico('right', 14)) +
+      ico('right', 14) +
+      link('practice-' + (p.i + 1), tr('练习', 'Try it'), exercise ? 'active' : '')
+    const title =
+      '<div class="pathTitle"><h2>' +
+      tr(...p.question) +
+      '</h2>' +
+      btn('topics', ico('grid', 14) + tr('换问题', 'Topics'), 'soft', '', 'aria-expanded="false"') +
+      '</div>'
+    const content = selected
+      ? '<div class="headline"><div><h1>' +
+        name(selected) +
+        '</h1><p>' +
+        summary(selected) +
+        '</p></div><div class="actions">' +
+        addBtn(selected) +
+        promptBtn() +
+        '</div></div>' +
+        player() +
+        tune(selected) +
+        '<div class="extras"><a href="#' +
+        selected.id +
+        '">' +
+        tr('在词典中查看', 'In dictionary') +
+        '</a><button hidden id="listen">' +
+        tr('试听', 'Listen') +
+        '</button></div>'
+      : '<div id="studio"></div>'
+    const task = '<div class="exercise">' + tr(...p.task) + '</div>'
+    const forward = exercise
+      ? btn(
+          'done',
+          (finished.has(p.i) ? tr('已完成', 'Completed') : tr('完成练习', 'Finish')) +
+            (p.i + 1 < paths.length ? tr('，下一题', ' & next') : tr('，回词典', ' & return')) +
+            ico('right', 16),
+          'primary',
+        )
+      : link(
+          next ? 'learn-' + next.id : 'practice-' + (p.i + 1),
+          (next ? tr('下一步 · ', 'Next · ') + name(next) : tr('动手练习', 'Try it')) + ico('right', 16),
+          'primary',
+        )
+    return (
+      '<main class="learning">' +
+      pathMenu() +
+      '<div class="lesson">' +
+      title +
+      '<div class="steps">' +
+      stops +
+      '</div>' +
+      (exercise ? task : '') +
+      content +
+      '<div class="advance">' +
+      (exercise
+        ? btn(
+            'unmark',
+            finished.has(p.i) ? tr('标为未完成', 'Mark incomplete') : tr('回看上一步', 'Review last step'),
+            'soft',
+          )
+        : '<span>' + p.hints[language][step] + '</span>') +
+      forward +
+      '</div>' +
+      teaser() +
+      '</div></main>'
+    )
+  }
+
   function searchBar() {
-    const placeholder = tr('搜索术语', 'Search terms')
+    const placeholder = tr('搜术语或问题', 'Search terms or problems')
     return (
       '<label class="search">' +
       ico('search', 17) +
@@ -221,70 +438,7 @@
       'teaser',
     )
   }
-  function tiles() {
-    const list = lookup(query, filter),
-      pages = Math.ceil(list.length / pageSize)
-    page = Math.min(page, Math.max(0, pages - 1))
-    if (!list.length)
-      return (
-        '<div class="empty">' +
-        tr('没找到这个词', 'No terms found') +
-        btn('reset', tr('显示全部', 'Show all'), 'soft') +
-        '</div>'
-      )
-    const cards = list
-      .slice(page * pageSize, (page + 1) * pageSize)
-      .map(
-        (t) =>
-          '<article class="tile"><a class="open" href="#' +
-          t.id +
-          '"><div class="image">' +
-          thumb(t) +
-          ('<span class="stat">' + valueOf(t) + '</span>') +
-          '</div><div class="caption"><em>' +
-          num(library.indexOf(t) + 1) +
-          '</em>' +
-          name(t) +
-          '</div></a>' +
-          addBtn(t, true) +
-          '</article>',
-      )
-      .join('')
-    return (
-      '<div class="tiles">' +
-      cards +
-      '</div>' +
-      (pages > 1
-        ? '<div class="paging">' +
-          btn('page:-1', ico('left'), 'icon', tr('上一页', 'Previous page'), page ? '' : 'disabled') +
-          '<em>' +
-          (page + 1) +
-          ' / ' +
-          pages +
-          '</em>' +
-          btn(
-            'page:1',
-            ico('right'),
-            'icon',
-            tr('下一页', 'Next page'),
-            page + 1 === pages ? 'disabled' : '',
-          ) +
-          '</div>'
-        : '')
-    )
-  }
-  function gallery() {
-    return (
-      '<main class="gallery"><div class="bar">' +
-      filters() +
-      searchBar() +
-      '</div><div id="results">' +
-      tiles() +
-      '</div>' +
-      teaser() +
-      '</main>'
-    )
-  }
+
   const promptBtn = () => btn('write', ico('copy', 16) + tr('提示词', 'Prompt'), 'primary')
   function tune(t) {
     return (
@@ -368,7 +522,7 @@
     )
   }
   function neighbors() {
-    const list = lookup(query, filter)
+    const list = results()
     return list.includes(selected) ? list : library
   }
   function detail() {
@@ -386,7 +540,7 @@
       '</div>'
     return (
       '<main class="gallery"><div class="detail"><div class="bar">' +
-      btn('home', ico('grid', 16) + tr('返回图鉴', 'Gallery'), 'soft') +
+      btn('home', ico('grid', 16) + tr('返回词典', 'Dictionary'), 'soft') +
       nav +
       '</div>' +
       '<div class="headline"><div><h1>' +
@@ -404,6 +558,7 @@
       '</button>' +
       btn('share', tr('分享词条', 'Share'), '', '', 'id="shareBtn"') +
       '</div>' +
+      relatedLink(topicFor(t), t) +
       teaser() +
       '</div></main>'
     )
@@ -449,7 +604,7 @@
   function studio() {
     return (
       '<main class="detail"><div class="bar">' +
-      btn('home', ico('grid') + tr('返回图鉴', 'Gallery'), 'soft') +
+      btn('home', ico('grid') + tr('返回词典', 'Dictionary'), 'soft') +
       '</div><div id="studio"></div></main>'
     )
   }
@@ -460,12 +615,48 @@
     const t = book.get(el.dataset.thumb)
     drawDemo(el, t, time ?? thumbTime(t), stageTime(t, values), values)
   }
+  let lazy
   function showThumbs() {
     hover = null
-    many('[data-thumb]').forEach((el) => drawThumb(el))
-    const cards = many('.tile canvas')
-    featuredTile = cards.find((el) => el.dataset.thumb === 'hitstop') || cards[0]
+    lazy?.disconnect()
+    // Leave offscreen canvases unpainted until their row approaches the viewport.
+    lazy = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting || !e.target.isConnected) continue
+          if (e.target !== hover) drawThumb(e.target)
+          lazy.unobserve(e.target)
+        }
+      },
+      { rootMargin: '400px' },
+    )
+    many('[data-thumb]').forEach((el) => {
+      if (view === 'grid') lazy.observe(el)
+      else drawThumb(el)
+    })
+
+    const underPointer = q('.tile:hover')
+    if (underPointer) preview({ target: underPointer })
   }
+  function preview(e) {
+    if (view !== 'grid' || e.pointerType === 'touch') return
+    const tile = e.target.closest('.tile')?.querySelector('canvas')
+    if (!tile || tile === hover || reduced.matches) return
+    if (hover) drawThumb(hover)
+    hover = tile
+    hoverStart = performance.now()
+  }
+  function stopPreview(e) {
+    if (!hover) return
+    const from = e.target.closest('.tile')
+    if (!from?.contains(hover) || (e.relatedTarget instanceof Node && from.contains(e.relatedTarget))) return
+    if (e.type === 'pointerout' && from.matches(':focus-within') && from.querySelector(':focus-visible'))
+      return
+    if (e.type === 'focusout' && from.matches(':hover')) return
+    drawThumb(hover)
+    hover = null
+  }
+
   function timeline() {
     parts =
       view === 'mix'
@@ -530,10 +721,10 @@
           }
           paint()
         }
-        const tile = hover || featuredTile
-        if (view === 'grid' && tile && !reduced.matches) {
-          const t = book.get(tile.dataset.thumb)
-          drawThumb(tile, ((now - (hover ? hoverStart : 0)) / 1000) % stageTime(t, values))
+        if (view === 'grid' && hover && hover.isConnected && !reduced.matches) {
+          const term = book.get(hover.dataset.thumb)
+          const elapsed = Math.max(0, now - hoverStart) / 1000
+          drawThumb(hover, elapsed % stageTime(term, values))
         }
       }
     }
@@ -549,30 +740,56 @@
     document.title =
       (view === 'detail' ? name(selected) + ' · ' : view === 'mix' ? mixName() + ' · ' : '') + siteName()
     timeline()
-    q('#app').innerHTML = header() + { grid: gallery, detail, mix: composer, studio }[view]() + footer()
+    q('#app').innerHTML =
+      header() + (lesson ? lessonPage() : { grid: gallery, detail, mix: composer, studio }[view]()) + footer()
     q('#cat').getContext('2d').drawImage(q('#logo'), 0, 0)
     showThumbs()
     many('input[type=range]').forEach(shade)
-    if (view === 'studio') dispose = window.mountPractice(q('#studio'), !!language, +location.hash.at(-1) - 1)
+    if (lesson) document.title = tr(...lesson.question) + ' · ' + siteName()
+    if (view === 'studio')
+      dispose = window.mountPractice(q('#studio'), !!language, lesson ? lesson.i : +location.hash.at(-1) - 1)
     if (view === 'detail') window.fx.attach(q('#listen'), selected.id, replay)
     paint()
     window.scrollTo(0, scroll)
   }
   function route() {
     cycle = 0
-    if (view === 'grid') gridScroll = scrollY
-    const id = location.hash.slice(1).replace(/^learn-/, '')
-    selected = book.get(id)
-    view = selected ? 'detail' : id === 'mix' ? 'mix' : /^studio-[1-7]$/.test(id) ? 'studio' : 'grid'
+    if (view === 'grid') {
+      gridScroll = scrollY
+      railScroll = q('.choices').scrollTop
+    }
+    const id = location.hash === '#guide' ? destination(paths[last]) : location.hash.slice(1)
+    exercise = /^practice-[1-7]$/.test(id)
+    selected = book.get(id.replace(/^learn-/, ''))
+    lesson = exercise
+      ? paths[Number(id.at(-1)) - 1]
+      : id.startsWith('learn-') && selected
+        ? topicFor(selected)
+        : null
+    if (lesson) {
+      last = lesson.i
+      if (exercise) selected = book.get(lesson.exercise)
+      resume[last] = exercise ? 'practice' : selected.id
+      remember()
+    }
+    view = selected
+      ? 'detail'
+      : lesson || /^studio-[1-7]$/.test(id)
+        ? 'studio'
+        : id === 'mix'
+          ? 'mix'
+          : 'grid'
     clock = selected && reduced.matches ? thumbTime(selected) : 0
     paused = reduced.matches
     if (view === 'grid' && id === 'start') {
-      filter = 'featured'
       query = ''
-      page = gridScroll = 0
+      filter = 'all'
+      gridScroll = 0
     }
     render(view === 'grid' ? gridScroll : 0)
+    if (view === 'grid') q('.choices').scrollTop = id === 'start' ? 0 : railScroll
   }
+
   function go(id) {
     if (location.hash === '#' + id) route()
     else location.hash = id
@@ -658,7 +875,7 @@
       en: !!language,
       title: name(t),
       altTitle: '',
-      category: tr(...t.category),
+      category: categoryName(categories.find(([key]) => key === groupOf(t))),
       indexLabel: i + ' / ' + library.length,
       numberLabel: i,
       definition: summary(t),
@@ -668,19 +885,47 @@
     })
   }
   function setFilter(key) {
+    const position = q('.choices')?.scrollTop || 0
     query = ''
     filter = key
-    page = 0
     render()
+    q('.choices').scrollTop = position
+    q('.choices .current')?.focus({ preventScroll: true })
   }
   document.addEventListener('click', (e) => {
+    if (e.target.closest('.syllabus a[aria-current]')) {
+      q('.learning').classList.remove('choosing')
+      q('[data-act=topics]').setAttribute('aria-expanded', 'false')
+    }
     const button = e.target.closest('[data-act]')
     if (!button || button.closest('#studio')) return
     const [act, id] = button.dataset.act.split(':')
     switch (act) {
       case 'home':
-        if (view === 'grid') setFilter('featured')
+        if (view === 'grid') go('start')
         else go('terms')
+        break
+      case 'learn':
+        go(!lesson && selected && topicFor(selected) ? 'learn-' + selected.id : destination(paths[last]))
+        break
+      case 'topics':
+        button.setAttribute('aria-expanded', String(q('.learning').classList.toggle('choosing')))
+        break
+      case 'done': {
+        finished.add(lesson.i)
+        resume[lesson.i] = lesson.steps[0].id
+        const target = paths[lesson.i + 1]
+        if (!target) last = 0
+        remember()
+        go(target ? destination(target) : 'terms')
+        break
+      }
+      case 'unmark':
+        if (finished.has(lesson.i)) {
+          finished.delete(lesson.i)
+          remember()
+          render(scrollY)
+        } else go('learn-' + lesson.steps.at(-1).id)
         break
       case 'mix':
         go('mix')
@@ -698,10 +943,7 @@
       case 'reset':
         setFilter('all')
         break
-      case 'page':
-        page += Number(id)
-        render()
-        break
+
       case 'back':
       case 'next': {
         const list = neighbors()
@@ -746,15 +988,22 @@
         break
     }
   })
-  document.addEventListener('change', (e) => {
-    if (e.target.id === 'filter') setFilter(e.target.value)
-  })
+
   document.addEventListener('input', (e) => {
     const el = e.target
     if (el.id === 'search') {
       query = el.value
-      page = 0
-      q('.filters').outerHTML = filters()
+      const active = q('.choices .current')
+      if (active) {
+        active.classList.remove('current')
+        active.setAttribute('aria-pressed', 'false')
+      }
+      if (!query.trim()) {
+        const chosen = many('.choices button').find((b) => b.dataset.act === 'filter:' + filter)
+        chosen.classList.add('current')
+        chosen.setAttribute('aria-pressed', 'true')
+      }
+      window.scrollTo(0, 0)
       q('#results').innerHTML = tiles()
       showThumbs()
       return
@@ -782,20 +1031,7 @@
     }
     paint()
   })
-  function preview(e) {
-    const tile = e.target.closest('.open')?.querySelector('canvas')
-    if (tile && tile !== hover) {
-      if (featuredTile) drawThumb(featuredTile)
-      hover = tile
-      hoverStart = performance.now()
-    }
-  }
-  function stopPreview(e) {
-    if (hover && (!(e.relatedTarget instanceof Node) || !hover.closest('.open')?.contains(e.relatedTarget))) {
-      drawThumb(hover)
-      hover = null
-    }
-  }
+
   document.addEventListener('pointerover', preview)
   document.addEventListener('pointerout', stopPreview)
   document.addEventListener('focusin', preview)

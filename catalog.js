@@ -404,7 +404,7 @@ const book = new Map(library.map((t) => [t.id, t]))
 const categories = [...new Map(terms.map((t) => [t.category[0], t.category])).values()]
 const original = new Map(terms.map((t) => [t.id, t]))
 const normalize = (s) => s.toLowerCase().replace(/[\s‐‑–—-]/g, '')
-function lookup(query, filter) {
+function lookup(query) {
   const q = normalize(query)
   if (q) {
     const pinned = new Set()
@@ -420,16 +420,7 @@ function lookup(query, filter) {
     const exact = found.filter((t) => [t.id, ...t.name].some((x) => normalize(x) === q))
     return [...new Set([...exact, ...[...pinned].map((id) => book.get(id)).filter(Boolean), ...found])]
   }
-  if (filter === 'all') return library
-  if (filter === 'featured') return library.filter((t) => t.featured)
-  if (filter.startsWith('group-')) {
-    const i = Number(filter.slice(6))
-    const related = [['战斗机制'], ['战斗反馈'], ['镜头与表现']]
-    return library.filter((t) =>
-      t.featured ? t.category === featureGroups[i] : related[i].includes(t.category[0]),
-    )
-  }
-  return library.filter((t) => (original.get(t.id)?.category || t.category)[0] === filter)
+  return library
 }
 function summary(t) {
   if (!language && t.id === 'ttk') return '从第一发命中到目标倒下用了多久。'
