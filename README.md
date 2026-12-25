@@ -1,32 +1,34 @@
-# 游戏手感图鉴 · Game Feel
+# 游戏手感图鉴
 
-[在线体验 · Live demo](https://game-terms.xiaosang.cc/) · [实战练习 · Studio](https://game-terms.xiaosang.cc/#studio-1) · [下载离线版 · Download](https://github.com/holynova/game-terms/releases/latest) · [English](#english)
+[在线体验](https://game-terms.xiaosang.cc/) · [下载已发布版本](https://github.com/holynova/game-terms/releases/latest) · [English](#english)
 
-用一个小猫跳跃关卡学习怎样向 AI 描述游戏手感。下载后打开 [index.html](index.html)。七节课依次讨论输入、移动、跳跃、战斗、判定、镜头和反馈。先试[第一课](https://game-terms.xiaosang.cc/#learn-buffer)，把「按了没跳」分成落地前按早、离边后按晚两种情况。
+点开一张动效卡，拖动滑块，对照同一次操作的两种手感。点「＋」把不同反馈加到一招里，再复制带数值的提示词。
 
-[![课程与练习演示 · Lesson and practice preview](assets/demo.gif)](https://game-terms.xiaosang.cc/)
+[![术语与组合演示](assets/demo.gif)](https://game-terms.xiaosang.cc/)
 
-[桌面截图 · Desktop](assets/screenshot.png) · [手机截图 · Mobile](assets/screenshot-mobile.png) · [演示视频 · MP4](assets/demo.mp4)
+[桌面截图](assets/screenshot.png) · [手机截图](assets/screenshot-mobile.png) · [演示视频](assets/demo.mp4)
 
-<a href="https://game-terms.xiaosang.cc/"><img src="assets/qr.png" alt="扫码打开在线版 · Scan to open the demo" width="128"></a>
+<a href="https://game-terms.xiaosang.cc/"><img src="assets/qr.png" alt="扫码打开在线版" width="128"></a>
 
-## 试玩和回放
+## 试一招「守住山道」
 
-1. 打开[小猫的第一跳](https://game-terms.xiaosang.cc/#studio-1)，点一下开始。左右键或 A、D 移动，空格跳跃。触屏使用方向和跳跃按钮。
-2. 尝试落地前按下一跳。观察时间线上按键与落地的先后顺序。改变缓冲时间，按 E 重放同一次操作。R 重置本次尝试。
-3. 查看提示词预览。复制当前参数和失误说明，交给编程助手修改自己的游戏。设置与学习进度保留在浏览器里。按键记录只在本次试玩中使用。
+1. 打开「命中停顿」，把停顿从 160 毫秒调到 0，再用半速回放，看锤头碰到野兽时有什么不同。
+2. 进入「组合招式」，把击退距离调到 40 像素以上。观察野兽有没有越过黄线，以及小猫的反应。
+3. 加入镜头震动，打开「提示词」检查参数。九张精选卡的效果可以叠在同一招里，赛车、卡牌等独立玩法分段播放。
 
-## 词条库
+搜索「吞键」「太飘」「打不中」可以找到相关术语。页尾的小猫关卡支持方向键移动、空格跳跃、E 重放和 R 重置，手机上可用触屏按钮。
 
-搜索「太飘」「吞键」「打不中」，或按玩法筛选。原有 [命中停顿](https://game-terms.xiaosang.cc/#hitstop) 和 [土狼时间](https://game-terms.xiaosang.cc/#coyote) 等链接继续可用。A 保持固定，调整 B 的滑块后复制的提示词带有新数值。实战关卡练习移动、跳跃、镜头和拾取。战斗、卡牌等内容通过可调的 A/B 动画练习。
+首页展示九个精选术语。「更多分类」里可以浏览全部 112 个词条。中英文可独立切换，组合和参数保存在当前浏览器。下载源码后直接打开 [index.html](index.html) 即可离线使用。
 
 ## English
 
-Open [the first lesson](https://game-terms.xiaosang.cc/#learn-buffer) and select EN. [Play the level](https://game-terms.xiaosang.cc/#studio-1) with arrow keys and Space or touch controls. Change one setting and press E to replay the same inputs. Press R to reset. Copy the settings and observation into your coding assistant.
+Open [index.html](index.html) and switch the language in the top right. Compare an action before and after tuning. Combine combat effects into a single strike, then copy the settings as a prompt. Other mechanics play as separate scenes. Browse all 112 terms from the category menu. Your settings stay in the browser.
 
 ## 开发与验证
 
-课程和搜索别名在 [curriculum.js](curriculum.js)，关卡在 [practice.js](practice.js)，新演示在 [extra.js](extra.js)。浏览器直接运行即可。安装 Chrome 和 Playwright 后可运行离线回归测试。
+页面使用原生 JavaScript 和 Canvas。[catalog.js](catalog.js) 组织精选词条和组合演示，[curriculum.js](curriculum.js) 保存搜索别名，[practice.js](practice.js) 提供独立练习。旧词条链接和练习链接继续可用。
+
+安装 Chrome 后在项目目录运行以下命令。
 
 ```sh
 pnpm add -D playwright

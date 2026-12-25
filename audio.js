@@ -2,9 +2,7 @@
 window.fx=(()=>{
  let audio,noise,source,kind,enabled=false
  const film=document.body.classList.contains('film')
- const button=document.createElement('button')
  const available=film?['j-cut','l-cut','foley','ambience','sync-sound']:['hitstop','flash','knockback']
- document.querySelector(film?'.transport':'.options').prepend(button)
  function enable(){
   if(!audio){
    audio=new AudioContext()
@@ -45,21 +43,24 @@ window.fx=(()=>{
    o.start();o.stop(now+.42)
   }
  }
- function update(){
-  button.hidden=!available.includes(active.id)
-  button.textContent=enabled?tr('静音','Mute'):film?tr('试听','Listen'):tr('命中音效','Impact sound')
-  button.setAttribute('aria-pressed',String(enabled))
- }
- button.onclick=()=>{
-  enable();enabled=!enabled;update()
-  if(!enabled){stop();return}
-  if(film){draw(0);run(true)}
-  else{time=0;playback(true)}
+ function attach(button,id,restart){
+  stop()
+  enabled=false
+  if(!button||!available.includes(id))return
+  button.hidden=false
+  button.onclick=()=>{
+   enable()
+   enabled=!enabled
+   button.setAttribute('aria-pressed',String(enabled))
+   button.textContent=enabled?tr('静音','Mute'):tr('试听','Listen')
+   if(enabled)restart()
+   else stop()
+  }
  }
  function sync(id,t,previous){
   if(!enabled||!available.includes(id))return
   if(t<previous)previous=-1
-  if(!film){if(t>=1&&previous<1)hit('impact');return}
+  if(!film){const at=id==='flash'?1:1.32;if(t>=at&&previous<at)hit('impact');return}
   if(id==='foley'||id==='ambience'){
    bed('room')
    if(id==='foley'&&t>=2&&previous<2)hit()
@@ -71,5 +72,5 @@ window.fx=(()=>{
    if(t<cut&&Math.floor(t*4)!==Math.floor(previous*4))hit('rail')
   }
  }
- return {enable,stop,bed,hit,update,sync}
+ return {enable,stop,bed,hit,attach,sync}
 })()
