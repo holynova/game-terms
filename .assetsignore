@@ -9,6 +9,7 @@ node_modules/
 README.md
 LICENSE
 verify.cjs
+learn.test.cjs
 wrangler.jsonc
 wrangler.toml
 .gitignore

@@ -4,38 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>游戏手感图鉴</title>
-<meta name="description" content="面向新手的游戏手感交互图鉴，内置 100 个可实时调参的双语动态演示，支持离线运行与参数化 AI Prompt 导出。">
+<meta name="description" content="从小猫的第一跳学会调整操作、镜头与反馈。亲自试玩，对照参数，生成给 AI 的修改意见。">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta property="og:type" content="website">
 <meta property="og:title" content="游戏手感图鉴 · Game Feel Field Guide">
-<meta property="og:description" content="100 个可调参数的游戏手感双语交互演示，支持 A/B 对比、慢放与离线运行。">
+<meta property="og:description" content="从小猫的第一跳学会调整操作、镜头与反馈。亲自试玩，对照参数，生成给 AI 的修改意见。">
 <meta property="og:url" content="https://game-terms.xiaosang.cc/">
 <meta property="og:image" content="https://game-terms.xiaosang.cc/assets/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="游戏手感图鉴 · Game Feel Field Guide">
-<meta name="twitter:description" content="100 个可调参数的游戏手感双语交互演示，支持 A/B 对比与离线使用。">
+<meta name="twitter:description" content="从小猫的第一跳学会调整操作、镜头与反馈。亲自试玩，对照参数，生成给 AI 的修改意见。">
 <meta name="twitter:image" content="https://game-terms.xiaosang.cc/assets/og-image.png">
 <link rel="stylesheet" href="style.css">
-<script defer src="https://cloud.umami.is/script.js" data-website-id="e01c9f78-4607-4e60-b01c-77c8190b12b4"></script>
+<script async src="https://cloud.umami.is/script.js" data-website-id="e01c9f78-4607-4e60-b01c-77c8190b12b4"></script>
+<link rel="stylesheet" href="practice.css">
 </head>
-<body>
-<header>
- <canvas width="23" height="20" id="logo" aria-hidden="true"></canvas>
- <strong>游戏手感图鉴</strong><small>GAME FEEL<br>FIELD GUIDE</small>
- <button id="lang" lang="en">EN</button>
- <button id="menu" aria-expanded="false">术语目录 ☰</button>
- <div class="keys"><span>切换术语</span><button id="prev" aria-label="上一条">←</button><button id="next" aria-label="下一条">→</button></div>
+<body class="game">
+<header class="mast">
+ <button id="menu" aria-expanded="false" aria-controls="rail">☰</button>
+ <a class="brand" href="#start"><canvas width="23" height="20" id="logo" aria-hidden="true"></canvas><strong>游戏手感图鉴</strong><small>GAME FEEL</small></a>
+ <div class="project"><span id="projectName"></span><a id="work"></a></div>
+ <button id="lang">EN</button>
 </header>
-<div class="layout">
- <aside>
-  <label><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input id="search" type="search" placeholder="搜术语，支持英文" aria-label="搜索术语"><kbd>/</kbd></label>
-  <select id="category" aria-label="筛选分类"></select>
+<div class="desk">
+ <aside id="rail">
+  <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input id="search" type="search"><kbd>/</kbd></label>
+  <div class="tabs"><button id="pathTab"></button><button id="listTab"></button></div>
+  <select id="category" hidden></select>
+  <div id="progress"><div><span id="status"></span><span id="score"></span></div><div id="meter"></div></div>
   <nav></nav>
  </aside>
+ <div id="shade" hidden></div>
  <main>
-  <div class="heading"><b id="number"></b><span id="group"></span><i></i><span id="count"></span><button id="compare" role="switch" aria-checked="true" aria-controls="baseline"><span></span></button></div>
-  <h1></h1><p id="def"></p>
-  <section>
+  <div class="crumb"><b id="step"></b><span id="group"></span><span id="count"></span><button id="prev">←</button><button id="next">→</button></div>
+  <div id="lesson">
+   <h1></h1>
+   <div id="related"></div>
+   <div class="termTitle"><span id="en"></span></div>
+<p id="def"></p>
+  <section><div class="options"><button id="compare" role="switch" aria-checked="true" aria-controls="baseline"><span></span></button></div>
    <div class="pair">
     <figure id="baseline"><figcaption><b>A</b><span id="base"></span><strong id="fixed"></strong></figcaption><canvas id="reference" width="384" height="140" role="img"></canvas></figure>
     <figure><figcaption><b>B</b><span id="variant"></span><output for="param"></output></figcaption><canvas id="scene" width="384" height="140" role="img"></canvas></figure>
@@ -43,15 +50,15 @@
    <div class="controls"><button id="play"></button><button id="replay" aria-label="重播">↺</button><button id="speed">1×</button><input type="range" min="0" max="2999" id="time" value="0"><time></time></div>
    <div class="tune"><label for="param" id="name"></label><input type="range" id="param"><strong id="value"></strong></div>
   </section>
-  <p id="example"></p>
-  <article><div><strong>AI Prompt</strong><button id="copy">复制 Prompt</button></div><p id="prompt"></p></article>
-  <footer class="site-links">
-   <div>
-    <button id="shareBtn" type="button">分享词条</button>
-    <a id="repoLink" href="https://github.com/holynova/game-terms" target="_blank" rel="noopener noreferrer">GitHub</a>
+
+   <div class="notes">
+    <article><h2 id="sampleTitle"></h2><p id="example"></p></article>
+    <article class="brief"><h2><span id="ask"></span><span><button id="copy"></button></span></h2><p id="prompt"></p></article>
    </div>
-   <span>MIT License · Offline ready</span>
-  </footer>
+   <div class="site-links"><button id="shareBtn" type="button">分享词条</button><a id="repoLink" href="https://github.com/holynova/game-terms" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
+  </div>
+  <div id="workshop" hidden><h2 id="mission"></h2><p id="task"></p><div id="studio"></div></div>
+  <div id="challenge"><p id="exercise"></p><h2 id="verifyTitle"></h2><p id="check"></p><p id="limit"></p><div class="actions"><button id="done"></button><a id="advance"></a></div></div>
  </main>
 </div>
 <dialog id="shareDialog" aria-labelledby="shareTitle">
@@ -80,6 +87,12 @@
 <script defer src="cards.js"></script>
 <script defer src="arena.js"></script>
 <script defer src="circuit.js"></script>
+<script defer src="extra.js"></script>
+<script defer src="curriculum.js"></script>
 <script defer src="app.js"></script>
+<script defer src="audio.js"></script>
+<script defer src="practice.js"></script>
+<script defer src="course.js"></script>
+
 </body>
 </html>

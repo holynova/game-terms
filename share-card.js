@@ -236,7 +236,7 @@
     ctx.fillStyle = '#716e62';
     ctx.font = `400 22px ${sans}`;
     ctx.fillText(
-      en ? '100 interactive game feel demos · Offline' : '100 个游戏手感双语交互演示 · 离线可用',
+      en ? 'Play, tune and replay · Offline' : '边玩边调游戏手感 · 离线可用',
       INNER_X,
       y + 100
     );

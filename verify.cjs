@@ -23,7 +23,7 @@ async function test(browser,width){
  await p.waitForFunction(()=>document.querySelector('#shareCanvas').width===1080&&!document.querySelector('#shareDownload').disabled)
  await p.click('#shareClose')
  const ids=await p.locator('nav a').evaluateAll(links=>links.map(link=>link.hash))
- assert.equal(new Set(ids).size,100)
+ assert.equal(new Set(ids).size,111)
  assert.equal(await p.getByRole('switch').getAttribute('aria-checked'),'true')
  await p.click('#compare')
  assert.equal(await p.locator('#reference').isVisible(),false)
@@ -184,7 +184,7 @@ async function test(browser,width){
   if(problems.length)errors.push([hash,...problems])
  }
  assert.deepEqual(errors,[])
- assert.equal(new Set(names).size,100)
+ assert.equal(new Set(names).size,111)
  const groups=[
   ['射击与枪械','ttk',6],['地图与关卡','chokepoint',8],
   ['策略与塔防','fog-of-war',6],['回合制与卡牌','draw',5],
