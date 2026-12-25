@@ -145,14 +145,14 @@
     )
   }
   function footer() {
-    const repo = 'https://github.com/holynova/' + storageKey
+    const repo = 'https://github.com/holynova/game-terms'
     return (
       '<footer><a href="#studio-1">' +
       tr('小猫跳跃关卡', 'Kitten platformer') +
       ' ↗</a><a id="repoLink" target="_blank" rel="noopener noreferrer" href="' +
       repo +
       '">' +
-      tr('源代码', 'Source') +
+      tr('源代码', 'Source') + ' v0.9.0' +
       ' ↗</a></footer>'
     )
   }
