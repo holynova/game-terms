@@ -153,6 +153,7 @@ function localize(){
  $('h1').innerHTML=name+' <span>'+active.name[1-lang]+'</span>'
  $('#def').textContent=active.definition[lang]
  $('#example').textContent=active.example[lang]
+ $('#shareBtn').textContent=tr('分享词条','Share')
  playback(running)
  update()
  list()
@@ -207,7 +208,22 @@ search.oninput=list
 window.onhashchange=select
 $('#prev').onclick=()=>stepBy(-1)
 $('#next').onclick=()=>stepBy(1)
+$('#shareBtn').onclick=()=>{
+ window.GameShare?.open({
+  id:active.id,
+  en:Boolean(lang),
+  title:active.name[lang],
+  altTitle:active.name[1-lang],
+  category:active.category[lang],
+  numberLabel:$('#number').textContent,
+  definition:active.definition[lang],
+  paramLabel:active.label[lang],
+  paramValue:format(param.value),
+  sourceCanvas:$('#scene')
+ })
+}
 window.onkeydown=e=>{
+ if($('#shareDialog').open)return
  if(e.key==='Escape'){toggleMenu(false);search.blur()}
  if(e.target.matches('input,select'))return
  if(e.key==='/'){e.preventDefault();toggleMenu(true);search.focus()}

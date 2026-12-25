@@ -1,0 +1,18 @@
+{
+  "name": "game-terms",
+  "account_id": "ef7863c4de93e71c3496f940c8ab4865",
+  "compatibility_date": "2026-12-25",
+  "workers_dev": false,
+  "build": {
+    "command": "rm -rf .cloudflare-dist && mkdir -p .cloudflare-dist/assets .cloudflare-dist/vendor && cp index.html style.css favicon.svg *.js .cloudflare-dist/ && cp vendor/qrcode.min.js .cloudflare-dist/vendor/ && cp assets/og-image.png .cloudflare-dist/assets/"
+  },
+  "assets": {
+    "directory": "./.cloudflare-dist"
+  },
+  "routes": [
+    {
+      "pattern": "game-terms.xiaosang.cc",
+      "custom_domain": true
+    }
+  ]
+}

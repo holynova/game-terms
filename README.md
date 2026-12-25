@@ -1,6 +1,17 @@
 # 游戏手感图鉴 · Game Feel Field Guide
 
-这是一份面向新手的游戏手感交互图鉴，内置 100 个常见术语的动态演示，方便你直观看出参数改动怎样影响动作反馈。你可以直接访问[在线体验](https://holynova.github.io/game-terms/)，或者用浏览器打开本地的 [index.html](index.html)，所有词条都支持离线运行。
+这是一份面向新手的游戏手感交互图鉴，内置 100 个常见术语的动态演示，方便你直观看出参数改动怎样影响动作反馈。你可以直接访问[在线体验](https://game-terms.xiaosang.cc/)或查看 [GitHub 仓库](https://github.com/holynova/game-terms)，也可以用浏览器打开本地的 [index.html](index.html)，所有词条与分享卡片都支持离线运行。
+
+![游戏手感图鉴桌面界面截图](assets/screenshot.png)
+
+![命中停顿 A/B 动态对比演示](assets/demo.gif)
+
+<table>
+  <tr>
+    <td><img src="assets/screenshot-mobile.png" alt="移动端界面截图" width="220"></td>
+    <td><img src="assets/qr.png" alt="在线体验二维码" width="160"><br><sub>扫码打开在线演示<br><code>https://game-terms.xiaosang.cc/</code></sub></td>
+  </tr>
+</table>
 
 ## 按玩法选择演示
 
@@ -39,7 +50,7 @@
 
 ## English Guide
 
-This guide turns 100 game feel terms into interactive visual demos so beginners can see how timing and tuning shape motion. Try the [Live Demo](https://holynova.github.io/game-terms/) or open [index.html](index.html) locally in a browser, then select **EN**. All 100 entries run offline.
+This guide turns 100 game feel terms into interactive visual demos so beginners can see how timing and tuning shape motion. Try the [Live Demo](https://game-terms.xiaosang.cc/) or open [index.html](index.html) locally in a browser, then select **EN**. All 100 entries run offline.
 
 Use the category menu to browse [shooters](index.html#ttk), [map design](index.html#chokepoint), [strategy and tower defense](index.html#fog-of-war), or [turn-based card games](index.html#hand-limit). The arrow buttons cycle through the selected category. For time to kill, count the gaps between hits. Four hits at 600 rounds per minute take three intervals of 100 ms, measured from the first hit.
 
@@ -65,4 +76,8 @@ pnpm add -D playwright
 node verify.cjs
 ```
 
-想要新增术语时，可以参考 [terms.js](terms.js) 里的 `entry` 调用方式。双语文本统一先写中文再写英文，提示词中的 `$` 会在运行时替换成 B 的实时数值。参数列表必须按最小值、最大值、步长、默认值、单位、基准值的顺序填写。绘制函数会接收当前回放轮次的秒数和参数值，由于上下两格的绘制过程互相独立，编写时不要在函数内部累积状态。
+想要新增术语时，可以参考 [terms.js](terms.js) 里的 `entry` 调用方式。双语文本统一先写中文再写英文，提示词中的 `$` 会在运行时替换成 B 的实时数值。参数列表必须按最小值、最大值、步长、默认值、单位、基准值的顺序填写。绘制函数会接收当前回放轮次的秒数和参数值，由于上下两格的绘制过程互相独立，编写时不要在函数内部累积状态。词条分享卡片由 [share-card.js](share-card.js) 与内置离线 [vendor/qrcode.min.js](vendor/qrcode.min.js) 生成。
+
+## License
+
+MIT License · 详见 [LICENSE](LICENSE)。

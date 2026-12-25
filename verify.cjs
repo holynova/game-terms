@@ -8,12 +8,20 @@ async function test(browser,width){
  p.setDefaultTimeout(3000)
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
- p.on('requestfailed',r=>errors.push(r.url()))
+ p.on('requestfailed',r=>{
+  if(!r.url().startsWith('https://cloud.umami.is/'))errors.push(r.url())
+ })
  await p.addInitScript(()=>{
   Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.copied=text}})
  })
  await p.goto(url+'#hitstop')
  assert.deepEqual(errors,[])
+ assert.equal(await p.getAttribute('#repoLink','href'),'https://github.com/holynova/game-terms')
+ assert.equal(await p.getAttribute('link[rel="icon"]','href'),'favicon.svg')
+ await p.click('#shareBtn')
+ await p.waitForSelector('#shareDialog[open]')
+ await p.waitForFunction(()=>document.querySelector('#shareCanvas').width===1080&&!document.querySelector('#shareDownload').disabled)
+ await p.click('#shareClose')
  const ids=await p.locator('nav a').evaluateAll(links=>links.map(link=>link.hash))
  assert.equal(new Set(ids).size,100)
  assert.equal(await p.getByRole('switch').getAttribute('aria-checked'),'true')
