@@ -17,61 +17,22 @@
   ctx.strokeStyle=color;ctx.lineWidth=width
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()
  }
- function local(x,y,k,draw){
-  ctx.save();ctx.translate(x,y);ctx.scale(k,k);draw();ctx.restore()
- }
- function pine(){
-  circle(1,3,9,'#20464855')
-  shape('M0 -22L-9 -7L-5 -8L-11 2L0 6L10 2L5 -8L8 -7Z','#22594f','#254745')
-  shape('M0 -22L-9 -7L-5 -8L-10 1L-1 -2L0 -10L7 -7Z','#44975b',null)
-  shape('M0 -22L-6 -11L0 -14L4 -12Z','#a4cf5e',null)
- }
  function terrain(){
   ctx.lineJoin='round';ctx.lineCap='round'
-  box(0,0,384,140,'#7cb665')
-  shape('M-5 0H390V12Q330 2 295 37T200 23T112 48T-5 30Z','#59965f',null)
-  shape('M-5 136Q78 106 142 129T278 123T390 110V145H-5Z','#54905a',null)
-  for(let i=0;i<135;i++){
-   const x=i*83%384,y=i*i*7%149
-   box(x,y,4,1,'#9fca62');box(x+2,y-2,1,2,'#468c57')
-  }
-  shape('M-4 143V109Q38 99 69 118T145 143Z','#3598a8','#d4d379',5)
-  shape('M292 -4Q312 3 326 28T394 42V-4Z','#3598a8','#d4d379',5)
-  for(let i=0;i<8;i++){
-   box(332+i*19%51,5+i*9%24,7,1,'#84dbcf')
-   box(i*23%63,117+i*7%22,8,1,'#84dbcf')
-  }
-  shape('M-5 56Q24 56 72 64T156 61T278 61T390 56V101Q324 108 245 98T96 99T-5 102Z','#dbb776','#ae915c',3)
-  for(let i=0;i<85;i++)box(i*159%389,69+i*13%26,2+i%5,1.5,i%2?'#efcf91':'#cda469')
-  for(const [x,y] of [[8,22],[27,35],[44,20],[13,46],[69,40],[97,18],[149,27],[163,38],[243,20],[267,37],[302,21],[324,45],[90,120],[112,139],[142,128],[241,134],[288,122],[304,138],[360,125],[380,117],[343,141]]){
-   local(x,y,.75+x%6*.09,pine)
-   box(x+11,y+5,3,3,'#ffdb78')
-  }
+  fieldPlate('table',stage.id==='fog-of-war'?0:1,.54)
+  box(0,-10,384,160,'#18223547')
  }
  function unit(x,y,ally=false,hit=false,bow=false){
-  local(x,y,1,()=>{
-   shape('M-11 2Q0 -3 11 2Q11 9 0 9T-11 2','#36253569',null)
-   shape('M-7 6L-6 -5H6L7 6H2L0 4L-2 6Z',ally?'#235a92':'#832a44')
-   const color=hit?'#fff6ce':ally?'#389fea':fire
-   if(!ally)shape('M-4 -5L-11 -12L-9 -2L0 0L9 -2L11 -12L4 -5Z','#ffdf94')
-   shape('M-8 -6Q-7 -13 0 -13T8 -6L7 0L0 3L-7 0Z',color)
-   shape('M-6 -6L0 -5L6 -6L4 -1L0 0L-5 -1Z',navy,null)
-   shape('M-5 -9Q-2 -13 4 -10L0 -9Z','#fff1bb',null)
-   box(-4,-4,2,2,ally?ice:gold);box(2,-4,2,2,ally?ice:gold)
-   if(ally&&!bow)shape('M3 -2L8 -4L13 -2L12 4L8 7L4 4Z','#43c3ed')
-  })
+  Frames.shadow(ctx,x,y+8,14,4)
+  if(bow){
+   ctx.save();ctx.translate(x,y);ctx.scale(-1,1)
+   Frames.sprite(ctx,'guild',0,0,9,31);ctx.restore()
+  }else Frames.sprite(ctx,'units',ally?0:1,x,y+8,24)
+  if(hit)shine(x,y-2,17,'#fff4a3')
  }
  function tower(x,y){
-  local(x,y,1,()=>{
-   circle(2,7,16,'#23394455')
-   shape('M-15 10L-10 -10H10L15 10L0 15Z','#526784')
-   shape('M-12 8L-9 -7H0V12Z','#a4c1cf',null)
-   shape('M-15 -6V-16H-8V-12H-3V-17H3V-12H8V-16H15V-6L0 -1Z','#e5e4ce')
-   shape('M-3 10V3Q0 -1 3 3V10L0 12Z',navy)
-   shape('M0 -32L7 -22L0 -12L-7 -22Z','#258bd2')
-   shape('M0 -30V-16L-5 -22Z',ice,null)
-   box(-1,-24,2,4,'white')
-  })
+  Frames.shadow(ctx,x,y+11,22,6)
+  Frames.sprite(ctx,'units',2,x,y+13,44)
  }
  function field(x,y,r){
   circle(x,y,r,'#226f9455',navy,2)
@@ -90,10 +51,10 @@
   terrain()
   const x=42+100*t,old=Math.max(42,x-v/10)
   const trail=new Path2D()
-  trail.rect(0,0,384,140);trail.roundRect(old-48,32,x-old+96,96,48)
+  trail.rect(0,-10,384,160);trail.roundRect(old-48,32,x-old+96,96,48)
   ctx.fillStyle='#10192cde';ctx.fill(trail,'evenodd')
   const fog=new Path2D()
-  fog.rect(0,0,384,140);fog.arc(x,80,48,0,Math.PI*2)
+  fog.rect(0,-10,384,160);fog.arc(x,80,48,0,Math.PI*2)
   ctx.fillStyle='#192c4a93';ctx.fill(fog,'evenodd')
   circle(x,80,48,null,ice)
   for(const [u,y] of sentries)if(Math.hypot(u-x,y-80)<=48)unit(u,y)
@@ -107,7 +68,7 @@
  ['视野半径','Sight radius'],[28,135,1,105,'px',42],(t,v)=>{
   terrain()
   const shadow=new Path2D()
-  shadow.rect(0,0,384,140);shadow.arc(192,58,v,0,Math.PI*2)
+  shadow.rect(0,-10,384,160);shadow.arc(192,58,v,0,Math.PI*2)
   ctx.fillStyle='#12284090';ctx.fill(shadow,'evenodd')
   field(192,58,v);tower(192,58)
   let count=0

@@ -12,41 +12,17 @@ const line=(points,color,width,dash=[])=>{
  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([])
 }
 const road=(points,w=32)=>{
- line(points,'#977d5b',w+4);line(points,sand,w)
- line(points,'#f5e4b9',w-6)
-}
-const block=(x,y,w,h)=>{
- box(x+4,y+5,w,h,'#152c3966')
- box(x-1,y-1,w+2,h+2,dark)
- box(x,y,w,h,'#535969')
- box(x,y,w,h-4,'#9aa3a2')
- box(x,y,w,2,'#dce0c8')
- box(x+2,y+3,w-4,h-9,'#737d82')
- for(let i=x+6;i<x+w-3;i+=12)box(i,y+4,2,h-11,'#8d9999')
- for(const a of [x,x+w-5])box(a,y+h-6,5,2,'#ffc653')
-}
-const field=()=>{
- box(0,0,384,140,'#7ba06c')
- for(let i=0;i<220;i++){
-  const x=i*137%384,y=(i*i*17+i)%143
-  box(x,y,2+i%7,2,i%3?'#6d9464':'#9ebb76')
- }
- for(const [x,y] of [[-9,13],[62,129],[43,8],[279,2],[345,131],[376,17],[116,8],[228,134]]){
-  for(let i=0;i<6;i++){
-   const a=x+(i*17)%42,b=y+(i*11)%21-9,r=7+i%4
-   circle(a+3,b+4,r+1,'#26473c77');circle(a,b,r,pine)
-   circle(a,b-2,r-2,'#40825f');circle(a-2,b-4,r*.5,'#6eb25b')
-   box(a-4,b-6,4,2,'#b5ce65')
-  }
- }
-}
-const unit=(x,y,color=aqua,angle=0)=>{
- ctx.save();ctx.translate(x,y);ctx.rotate(angle)
- circle(0,2,9,'#1f334844');circle(0,0,8,dark);circle(0,0,6,color)
- box(3,-2,10,4,dark);box(5,-1,7,1,'#dce8df')
- circle(-1,0,4,dark);circle(-2,-1,2.6,'#f8f0d7')
+ ctx.save();ctx.lineJoin='round'
+ line(points,'#483524a1',w+3);line(points,'#ffe8b992',w)
+ line(points,'#ffefd037',w-5)
  ctx.restore()
 }
+const block=(x,y,w,h)=>masonry(x,y,w,h)
+const field=()=>{
+ fieldPlate('table',0)
+ box(0,-10,384,160,'#0d223635')
+}
+const unit=(x,y,color=aqua,angle=0)=>scout(x,y,angle,color!==aqua,18)
 const route=points=>{
  line(points,dark,4)
  line(points,aqua,2,[6,3])
@@ -64,7 +40,9 @@ entry('chokepoint',['瓶颈点','Choke Point'],maps,
  ['并行人数','Lanes'],[1,4,1,3,'',1],(t,v)=>{
  field()
  road([[0,70],[384,70]],94)
- box(146,0,92,140,'#407677');box(150,0,84,140,'#489bad')
+ const water=ctx.createLinearGradient(146,0,238,0)
+ water.addColorStop(0,'#143e43');water.addColorStop(.2,'#247c82');water.addColorStop(.56,'#389ea3');water.addColorStop(1,'#173e43')
+ box(146,-10,92,160,water)
  for(let i=0;i<40;i++)box(153+i*43%70,(i*31+t*24)%140,7,1,'#89dad6')
  const top=70-10*v
  box(138,top-4,108,20*v+8,dark)
@@ -85,7 +63,7 @@ entry('sightline',['视线','Sightline'],maps,
  ['对街的守卫在巡逻。墙体伸得越远，你能看清守卫的时间就越短。','A guard patrols the far street. Extending the wall shortens the time the guard is visible.'],
  ['观察者站在左侧，目标沿右侧街道往返。用高度为 $ 的俯视矩形表示从北向南延伸的墙，射线碰墙时截断并标记遮挡。','Place an observer on the left and a patrol on the right. Extend a wall $ south from the north edge of the plan. Clip the sightline at the wall and mark blocked states.'],
  ['墙体长度','Wall length'],[32,104,4,80,'px',44],(t,v)=>{
- field();road([[0,70],[384,70]],35);road([[302,0],[302,140]],44)
+ field();road([[0,70],[384,70]],35);road([[302,-10],[302,150]],44)
  block(90,8,48,28);block(88,103,52,29);block(230,106,30,35)
  const y=72-56*Math.cos(t*Math.PI*2/3),slope=(y-70)/244
  const x=slope>0?176:208,blocked=70+(x-58)*slope<=v
@@ -119,7 +97,7 @@ entry('cover',['掩体','Cover'],maps,
  ['抢救队友时，一排短沙袋只能护住中间的位置。延长沙袋，两侧也能得到保护。','During a revive, a short barricade protects only the middle of the lane. Extend it to shield both edges.'],
  ['目标在横向掩体后左右移动，掩体宽 $。每 0.3 秒从下方固定位置向目标发射即时射线，显示首次碰撞点和被拦次数。','Move the target behind a horizontal barrier $ wide. Fire an instant ray from a fixed point below every 0.3 seconds. Show the first collision and count blocked shots.'],
  ['掩体宽度','Cover width'],[24,156,12,108,'px',36],(t,v)=>{
- field();road([[0,31],[384,31]],36);road([[192,60],[192,140]],46)
+ field();road([[0,31],[384,31]],36);road([[192,60],[192,150]],46)
  block(28,78,62,24);block(289,84,46,38);block(192-v/2,64,v,12)
  const patrol=s=>192-128*Math.cos(s*Math.PI*2/3)
  let stops=0
@@ -142,7 +120,7 @@ entry('high-ground',['高地','High Ground'],maps,
  ['塔防关卡里，同一座箭塔放上山坡，可能在敌人走到弯道前就能锁定。','A tower on a ridge can pick up an enemy before it reaches the bend.'],
  ['在高地放置基础射程 70 px 的守卫，增加 $ 的射程。绘制实际范围，敌人进入圆内时用连线表示锁定。','Give a hilltop guard a base range of 70 px and a $ range bonus. Draw its radius and lock onto the patrol while it is inside.'],
  ['射程加成','Range bonus'],[0,100,5,65,'%',0],(t,v)=>{
- field();road([[0,108],[354,108],[354,0]],22)
+ field();road([[0,108],[354,108],[354,-10]],22)
  for(let i=0;i<3;i++){
   circle(189,54,53-i*10,'#886e49');circle(189,49,53-i*10,'#bca374');circle(189,46,50-i*10,'#b8c577')
  }
@@ -160,7 +138,7 @@ entry('spawn-distance',['出生点距离','Spawn Distance'],maps,
  ['蓝队路程','Blue distance'],[60,170,10,90,'px',130],(t,v)=>{
  field();road([[0,72],[384,72]],42)
  for(const x of [90,232])for(const y of [9,104])block(x,y,62,24)
- line([[192,0],[192,140]],'#fff5d5',2,[6,4])
+ line([[192,0],[192,150]],'#fff5d5',2,[6,4])
  for(const [x,color] of [[192-v,aqua],[322,coral]]){
   circle(x,72,14,dark);circle(x,72,12,color,2)
  }
@@ -191,10 +169,10 @@ entry('safe-zone',['安全区','Safe Zone'],maps,
  ['远离中心搜装备时，缩圈越快，能用来搜索的时间就越少。','Looting near the edge gets riskier when a faster closing circle leaves less time to move.'],
  ['安全区初始半径 180 px，按 $ 匀速收缩，最小半径 40 px。玩家从中心以西 150 px 处向东跑，速度 38 px/s，实时判断是否出圈。','Shrink a 180 px safe zone at $ down to 40 px. Start the player 150 px west of center and run east at 38 px/s. Indicate when the player falls outside.'],
  ['缩圈速度','Shrink rate'],[20,100,5,80,'px/s',35],(t,v)=>{
- field();road([[0,70],[384,70]],20);road([[290,0],[290,140]],20)
+ field();road([[0,70],[384,70]],20);road([[290,-10],[290,150]],20)
  for(const x of [70,157,241,320]){block(x,15,24,27);block(x-13,96,34,24)}
  const r=Math.max(40,180-t*v),x=42+t*38,inside=192-x<=r
- ctx.beginPath();ctx.rect(0,0,384,140);ctx.arc(192,70,r,0,Math.PI*2)
+ ctx.beginPath();ctx.rect(0,-10,384,160);ctx.arc(192,70,r,0,Math.PI*2)
  ctx.fillStyle='#46217da8';ctx.fill('evenodd')
  circle(192,70,r,'#eafcff',3)
  ctx.setLineDash([5,4]);circle(192,70,40,dark,1.5);ctx.setLineDash([])

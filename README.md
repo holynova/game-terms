@@ -32,7 +32,7 @@ Open [index.html](index.html) and switch the language in the top right. Compare 
 
 ## 开发与验证
 
-页面使用原生 JavaScript 和 Canvas。[catalog.js](catalog.js) 组织精选词条和组合演示，[curriculum.js](curriculum.js) 定义分类、学习路径和搜索别名，[practice.js](practice.js) 提供独立练习。旧词条链接和练习链接继续可用。
+页面使用原生 JavaScript 和 Canvas。[美术与动效](ART.md) 说明图集、坐标和复查方法。[catalog.js](catalog.js) 组织精选词条和组合演示，[curriculum.js](curriculum.js) 定义分类、学习路径和搜索别名，[practice.js](practice.js) 提供独立练习。旧词条链接和练习链接继续可用。
 
 安装 Chrome 后在项目目录运行以下命令。
 

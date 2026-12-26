@@ -11,7 +11,7 @@
 .kitten-chip{flex:none;padding:2px 8px;border-radius:999px;background:var(--k-lime);color:#15170c;font-weight:700;font-size:12px;white-space:nowrap}
 .kitten-stage{position:relative;border-radius:10px;overflow:hidden;background:#0d0f1a;outline:none;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .kitten-stage:focus-visible{box-shadow:0 0 0 2px var(--k-lime)}
-.kitten-view{display:block;width:100%;height:auto;aspect-ratio:384/140;image-rendering:pixelated;image-rendering:crisp-edges}
+.kitten-view{display:block;width:100%;height:auto;aspect-ratio:384/140;image-rendering:auto;image-rendering:crisp-edges}
 .kitten-hud{position:absolute;inset:8px 8px auto 8px;display:flex;gap:6px;align-items:center;pointer-events:none;font-size:12px;font-weight:700}
 .kitten-hud span:empty{display:none}
 .kitten-coins,.kitten-mode,.kitten-hint{padding:2px 8px;border-radius:6px;background:rgba(20,22,42,.78);backdrop-filter:blur(4px)}

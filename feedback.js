@@ -5,8 +5,7 @@
    scrollingGround(camera)
    for(let i=Math.floor(camera/80)-3;i<=Math.floor(camera/80)+3;i++){
      const pole=192+80*i-camera
-     box(pole,72,3,34,ink)
-     box(pole+3,72,16,9,i%2?gold:red)
+     pennant(pole,106,i%2?gold:red)
    }
    hero(192+x-camera,106)
  }
@@ -71,7 +70,7 @@
    track(scroll,scroll)
    for(let i=0;i<24;i++){
      const x=384-(t*(310+17*i)+i*137)%530
-     box(x,i%2?3+(i*13)%62:112+i%26,v*(.4+.2*(i%4)),1+i%2,'#fffbdac9')
+     splinter(x,i%2?3+(i*13)%62:112+i%26,0,v*(.4+.2*(i%4)),1+i%2,'#fffbdac9')
    }
  })
  entry('vignette',['低血量暗角','Low Health Vignette'],visual,
@@ -117,10 +116,12 @@
    ground();hero(132,106);foe(x,y)
    if(x>=394&&v){
      const tip=372+4*Math.sin(8*t)
-     for(let i=0;i<v;i++){
-       const h=i<v*.6?Math.round(i*.75):Math.round(v*.14)
-       box(tip-i,y-9-h,1,2*h+1,red)
-     }
+     ctx.save();ctx.translate(tip,y-9);ctx.scale(v/32,v/32)
+     const arrow=new Path2D('M0 0L-22 -14L-18 -4H-32V4H-18L-22 14Z')
+     ctx.lineJoin='round';ctx.lineWidth=2;ctx.strokeStyle='#671c28';ctx.stroke(arrow)
+     ctx.fillStyle='#ff6239';ctx.fill(arrow)
+     ctx.fillStyle='#ffc476';ctx.fill(new Path2D('M0 0L-22 -14L-17 -4Z'))
+     ctx.restore()
    }
  })
  entry('occlusion',['遮挡淡化','Occlusion Fading'],visual,
@@ -131,11 +132,8 @@
    const x=42+100*t
    ground();hero(x,106)
    ctx.save();ctx.globalAlpha=x>120&&x<264?1-v/100:1
-   for(let j=0;j<7;j++)for(let i=0;i<4;i++){
-     box(132+i*30,23+j*12,29,11,(i+j)%2?'#384156':'#485065')
-     box(132+i*30,23+j*12,29,2,'#62677a')
-   }
-   ctx.restore();box(110,12,164,11,ink);box(110,12,164,3,'#bed650')
+   masonry(132,23,120,84)
+   ctx.restore();Frames.sprite(ctx,'platform',1,110,10,17,0,0,164)
  })
  entry('pickup-fly',['拾取飞入','Pickup Fly-to-HUD'],visual,
  ["捡到道具后让图标一路飞进角落的计数栏，把场景里的拾取和界面加分连成一体。顺着小猫碰到的金币看向左上角。","Collected items fly straight toward their corner counter, visually tying the pickup in the world to the rising total in the HUD. Follow the coin from the cat all the way to the top left."],
@@ -146,7 +144,7 @@
    tag(tr('金币 ','Coins ')+(t<1?8:9),61,15)
    if(t<1||t<1+v/1000){
      const p=t<1?0:(t-1)*1000/v,x=174-113*p,y=95-72*p-arc(p,24)
-     disc(x,y,8,ink);disc(x,y,6,gold);box(x-1,y-4,2,8,'#cd821a')
+     shine(x,y,17,'#ffc94289');Frames.sprite(ctx,'guild',6,x,y,16,.5,.5)
    }
  })
 }

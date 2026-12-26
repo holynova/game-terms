@@ -2,9 +2,15 @@ const combat=['战斗机制','Combat mechanics']
 {
 const teal='#087660'
 const orb=(x,y,r=5)=>{
- disc(x,y,r+1,ink)
- disc(x,y,r,red)
- disc(x-1,y-1,Math.floor(r*.65),gold)
+ shine(x,y,r*2.8,'#ff9429a8')
+ const plasma=ctx.createRadialGradient(x-r*.25,y-r*.2,0,x,y,r)
+ plasma.addColorStop(0,'#fffef3');plasma.addColorStop(.33,'#fff9b3')
+ plasma.addColorStop(.72,'#ff8c1e');plasma.addColorStop(1,'#d13716')
+ disc(x,y,r+.7,'#86311b');disc(x,y,r,plasma)
+ if(r>=6)for(let i=0;i<4;i++){
+  const a=i*1.57+stage.time*4
+  splinter(x+Math.cos(a)*r,y+Math.sin(a)*r,a+1.5,r*.85,1.25,'#fff2a6')
+ }
 }
 const hp=(x,y,n)=>{
  box(x-26,y,52,7,ink)
@@ -25,9 +31,9 @@ entry('hitbox',['攻击判定框','Hitbox'],combat,
  const d=t-1
  monster(202,106,1,d,v>=57?d:-1)
  fighter(145,106,1,attackPhase(d,.8,.7,.5),'spear')
- box(202,60,62,46,'#7ceaff80')
+ pill(202,60,62,46,.6,'#40daff44','#27f8ff')
  if(d>=0&&d<.5){
-  box(145,67,v,20,'#ff462a77')
+  pill(145,67,v,20,.6,'#ff462a55','#ff4829')
   box(145+v-1,67,1,20,red)
  }
  if(d>=0)result(v>=57,246,18)
@@ -128,7 +134,7 @@ entry('ricochet',['弹射','Ricochet'],combat,
  ["从画面左下角朝右上方射出一枚火球，碰到水平天花板时把竖直速度反向，全程最多允许反弹 $ 次。一旦剩余次数归零，再次撞墙就直接销毁火球。","Launch a fireball from the bottom left toward the upper right, flipping its vertical velocity whenever it hits the flat ceiling for up to $ bounces. Remove the fireball as soon as it touches a wall with zero bounces left."],
  ['反弹次数','Bounces'],[0,1,1,1,'',0],(t,v)=>{
  ground();cast(49,106,t);foe(335,106)
- box(125,24,114,10,ink)
+ Frames.sprite(ctx,'platform',2,125,24,11,0,0,114)
  for(let i=0;i<120;i+=9)box(66+i,84-44*i/120,3,2,gold)
  const arrival=1+54/44
  if(t<1||v&&t<arrival)orb(66+120*t,40+44*Math.abs(1-t))
@@ -142,7 +148,7 @@ entry('spread',['弹道散布','Shot Spread'],combat,
  ["从同一个发射点同时射出三颗速度相同的弹丸，中间那颗保持水平飞行，上下两颗分别朝上下偏开 $。在前方 200 像素处竖排摆三个目标，相邻两个纵向隔开 35 像素。","Launch three pellets at identical speed from a single point, sending the middle one straight ahead and tilting the other two up and down by $. Set up three targets 200 pixels out, stacked vertically with 35 pixels between neighbors."],
  ['单侧夹角','Half angle'],[0,18,1,10,'°',0],(t,v)=>{
  ground();cast(64,85,t,.25,.625)
- box(38,85,56,6,ink)
+ Frames.sprite(ctx,'platform',2,38,84,9,0,0,56)
  for(let i=-1;i<=1;i++){
   const y=65+35*i
   foe(280,y+9)

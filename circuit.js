@@ -11,32 +11,23 @@
  }
  function car(x,y,hue,angle=0,boost=false){
   ctx.save();ctx.translate(x,y);ctx.rotate(angle)
+  Frames.shadow(ctx,0,3,24,12,.84)
   if(boost){
-   shape('M-12 -4L-41 0 -12 4Z',cyan)
-   shape('M-12 -3L-32 0 -12 3Z',cream)
+   const flame=26+4*Math.sin(stage.time*71)
+   shine(-20,0,21,'#00bbff')
+   for(const y of [-3,3]){
+    splinter(-17,y,0,flame,3,cyan)
+    splinter(-17,y,0,flame*.66,1.8,cream)
+   }
   }
-  box(-16,-6,33,17,'#00000066')
-  for(const i of [-12,7])for(const j of [-10,6])box(i,j,7,4,navy)
-  shape('M-16 -8H9L17 -5V5L9 8H-16Z',hue,navy)
-  box(-15,-2,31,4,cream)
-  shape('M-10 -5H5L9 0 5 5H-10L-7 0Z',navy)
-  shape('M3 -4H5L8 0 5 4H3Z','#81bed6')
-  box(-5,-4,7,8,hue);box(-17,-9,3,18,navy)
-  for(const j of [-6,3])box(13,j,3,3,cream)
+  Frames.sprite(ctx,'units',hue===orange?7:6,0,0,21,.5,.5,35)
   ctx.restore()
  }
  function road(offset=0){
-  box(0,0,384,140,'#317859')
-  box(0,24,384,92,'#363b50')
-  for(let i=-1;i<=20;i++){
-   const x=i*24-offset%24
-   for(const y of [19,116]){
-    box(x,y,24,5,cream);box(x,y,12,5,orange)
-    box(x+5,y===19?9:127,11,3,'#62ad65')
-   }
-   box(x,69,13,2,'#aaaaae')
-  }
-  box(0,28,384,1,cream);box(0,111,384,1,cream)
+  const dr=offset%384
+  for(const x of [-dr,384-dr,-384-dr])if(x<384&&x>-384)
+    Frames.sprite(ctx,'range',1,x,70,196,0,.5,384)
+  for(let i=-1;i<=17;i++)box(i*24-offset%24,69.5,12,1,'#ffffffa1')
  }
  function finish(x){
   for(let i=0;i<16;i++)for(let j=0;j<2;j++)box(x+j*5,30+i*5,5,5,(i+j)%2?cream:navy)
@@ -91,7 +82,7 @@
  ['弯后紧接长直道时，车手可试用较晚的弯心，让车头在出弯时更早对准直道。','A late apex can help point the nose down a long straight sooner on corner exit.'],
  ['俯视绘制向上拱起的弯道。进出弯走外侧，在全程 $ 处贴近内沿。绘制平滑路线和弯心标记，车头沿切线转向。','Draw a top-down bend that arcs upward. Start and end wide, brushing the inner edge at $ along the horizontal span. Mark the apex and orient the car to the path tangent.'],
  ['切弯位置','Apex position'],[30,70,5,65,'%',35],(t,v)=>{
-  box(0,0,384,140,'#367e57')
+  fieldPlate('table',0)
   const a=v/100
   function height(p){
    const q=p<a?(a-p)/a:(p-a)/(1-a)
@@ -103,29 +94,17 @@
    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
   }
   const middle=p=>88-54*Math.sin(Math.PI*p)
-  line(middle,cream,75);line(middle,'#383c50',69)
+  line(middle,cream,75);line(middle,'#bd4628',72);line(middle,'#353942',66)
   line(height,cyan,2)
   disk(a*384,height(a),6,gold)
   const u=.05+.9*t/3
   car(u*384,height(u),orange,Math.atan2(height(u+.001)-height(u-.001),.768))
  })
  function depot(){
-  box(0,0,384,140,'#1b2a40')
-  for(let i=0;i<16;i++)for(let j=0;j<6;j++)box(24*i,24*j,23,23,(i+j)%3?'#2a3c51':'#2c4056')
-  for(const x of [4,335])for(const y of [4,106]){
-   box(x+4,y+4,43,30,navy);box(x,y,43,30,'#516372')
-   for(let i=0;i<5;i++)box(x+4+8*i,y+3,4,23,'#37475d')
-   box(x+4,y+2,11,2,gold)
-  }
-  for(let x=62;x<333;x+=26)for(const y of [8,131])box(x,y,12,2,'#738597')
+  fieldPlate('table',2)
  }
  function agent(x,y,angle,guard=false){
-  ctx.save();ctx.translate(x,y);ctx.rotate(angle)
-  disk(0,2,11,navy);disk(0,0,10,guard?orange:cyan)
-  shape('M-7 -4L1 -8 7 -4V4L1 8 -7 4Z',navy)
-  box(3,-4,2,8,cream)
-  shape('M12 -3L17 0 12 3Z',cream)
-  ctx.restore()
+  scout(x,y,angle,guard,22)
  }
  function cone(x,y,angle,width,r,seen=false){
   ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,r,angle-width/2,angle+width/2);ctx.closePath()
@@ -194,7 +173,7 @@
  ['第 1 秒角色转入遮挡区。冻结最后可见坐标并保留 $。守卫每秒追近 96 px，到点停下，记忆失效后停止追踪。','Break sight at one second. Store the last visible position for $. Move the guard toward it at 96 px/s until arrival or expiry.'],
  ['记忆时间','Memory time'],[200,2000,100,1700,'ms',600],(t,v)=>{
   depot()
-  box(111,60,82,80,navy);box(111,60,82,4,'#8197a7')
+  masonry(111,60,82,90)
   const age=Math.max(0,t-1),valid=age<v/1000
   const x=t<1?135+70*t:205,y=54+age*36
   const g=Math.min(187,58+96*Math.min(age,v/1000))

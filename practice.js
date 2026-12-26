@@ -36,48 +36,6 @@ const CHAPTERS=[
 const PLATS=[[0,300,106],[340,120,106],[500,60,88],[600,100,74],[752,148,106],[930,30,92],[995,30,82],[1060,30,92],[1125,135,106],[1310,190,100]].map(([x,w,y])=>({x,w,y}))
 const COINS=[[140,96],[190,96],[320,80],[400,96],[480,78],[530,74],[580,62],[650,60],[726,52],[826,96],[945,74],[1010,64],[1075,74],[1190,96],[1285,72],[1400,86]]
 const KEYMAP={ArrowLeft:'L',KeyA:'L',ArrowRight:'R',KeyD:'R',Space:'J',ArrowUp:'J',KeyW:'J',KeyZ:'J',KeyK:'J'}
-const HERO=['     ##       ##','     #o#     #o#','     #oo#####oo#','     #oooooooooo#','    #oooowwwwwww#','    #oooww#www#w#','    #oooww#www#w#','    #ooowwwwwwww#','     #ooooooooo#','###  ##########',' rrrr#rrrrrrrrr#','    ##bbbbbwbb#','   #o#bbwbwwwb#','   #o#bbbbbwbb#','    #bbbbbbbbb#','     ###bbb###','     #bb###bb#','    ####   ####']
-
-function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
-// Borrow art.js's shared drawing canvas safely: identity transform, restore afterwards.
-function shared(paint){
- if(typeof ctx==='undefined'||!ctx||!ctx.canvas)return null
- const c=ctx.canvas
- if(c.width<W||c.height<H){c.width=Math.max(W,c.width);c.height=Math.max(H,c.height)}
- ctx.save()
- try{
-  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'
-  ctx.imageSmoothingEnabled=false
-  paint(c)
- }finally{ctx.restore()}
- return c
-}
-function heroSprite(){
- const out=canvas(24,22),g=out.getContext('2d')
- let ok=false
- if(typeof hero==='function'){
-  try{shared(c=>{ctx.clearRect(0,0,24,22);hero(11,20);g.drawImage(c,0,0,24,22,0,0,24,22);ok=true})}catch(e){ok=false}
- }
- if(!ok){
-  g.clearRect(0,0,24,22)
-  HERO.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]!==' '){g.fillStyle=({'#':INK,o:'#ff7b25',w:'#fffbe0',r:'#f3441d',b:'#39456c'})[row[i]];g.fillRect(i,j+2,1,1)}})
- }
- return out
-}
-function groundTile(){
- const out=canvas(W,61),g=out.getContext('2d')
- let ok=false
- if(typeof ground==='function'){
-  try{shared(c=>{ctx.clearRect(0,0,W,61);ground(0,W,6);g.drawImage(c,0,0,W,61,0,0,W,61);ok=true})}catch(e){ok=false}
- }
- if(!ok){
-  g.fillStyle=INK;g.fillRect(0,6,W,55);g.fillStyle='#58834d';g.fillRect(0,6,W,9);g.fillStyle='#bfd951';g.fillRect(0,6,W,4)
-  for(let x=0;x<W;x+=3){g.fillStyle='#d4e85a';g.fillRect(x,6-(x*7%5),1,(x*7%5)+2)}
- }
- return out
-}
-const hasLandscape=()=>typeof landscape==='function'&&typeof ctx!=='undefined'
-
 window.mountPractice=function(root,en,step){
  step=Math.max(0,Math.min(6,step|0))
  const t=(zh,e)=>en?e:zh
@@ -91,8 +49,7 @@ window.mountPractice=function(root,en,step){
  function remember(){
   try{localStorage.setItem('kitten-tuning',JSON.stringify(tune))}catch{}
  }
- const sprite=heroSprite(),tile=groundTile()
- let useLandscape=hasLandscape()
+
  const focus=FOCUS[step],ch=CHAPTERS[step]
 
  const knob=k=>{
@@ -106,7 +63,7 @@ window.mountPractice=function(root,en,step){
  root.innerHTML=`<section class="kitten" data-step="${step}" lang="${en?'en':'zh-CN'}">
  <header class="kitten-head"><span class="kitten-chip">${t('第一关 · ','Level 1 · ')}${en?ch[1]:ch[0]}</span><p>${en?ch[3]:ch[2]}</p></header>
  <div class="kitten-stage" tabindex="0" role="application" aria-label="${t('小猫平台跳跃关卡','Kitten platformer level')}">
-  <canvas class="kitten-view" width="${W}" height="${H}"></canvas>
+  <canvas class="kitten-view" width="${W*3}" height="${H*3}"></canvas>
   <div class="kitten-hud"><span class="kitten-coins"></span><span class="kitten-mode"></span><span class="kitten-hint"></span></div>
   <div class="kitten-banner" hidden></div>
   <button type="button" class="kitten-start">▶ ${t('点一下开始','Click to play')}<small>${t('← → 移动 · 空格跳 · E 重放 · R 重置','← → move · Space jump · E replay · R reset')}</small></button>
@@ -129,7 +86,8 @@ window.mountPractice=function(root,en,step){
  const $=s=>root.querySelector(s)
  const view=$('.kitten-view'),g=view.getContext('2d'),stage=$('.kitten-stage'),line=$('.kitten-timeline'),lg=line.getContext('2d')
  const coinsEl=$('.kitten-coins'),modeEl=$('.kitten-mode'),hintEl=$('.kitten-hint'),verdictEl=$('.kitten-verdict'),banner=$('.kitten-banner'),startBtn=$('.kitten-start'),pre=$('.kitten-prompt pre'),copyBtn=$('.kitten-copy')
- g.imageSmoothingEnabled=false
+ g.imageSmoothingEnabled=true
+ g.scale(3,3)
 
  // ---------- audio ----------
  let ac=null
@@ -294,26 +252,18 @@ window.mountPractice=function(root,en,step){
 
  // ---------- drawing ----------
  function px(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
- function backdrop(cam){
-  if(useLandscape){
-   try{const c=shared(()=>landscape(cam,1));if(c){g.drawImage(c,0,0,W,H,0,0,W,H);return}}catch(e){useLandscape=false}
-  }
-  const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#4caecd');sky.addColorStop(.6,'#ffebb6');g.fillStyle=sky;g.fillRect(0,0,W,H)
-  for(let i=0;i<3;i++){g.fillStyle=['#92bdbf','#619ca3','#38797c'][i];for(let x=0;x<W;x+=2){const wx=x+cam*(.2+i*.3);g.fillRect(x,70+i*14+Math.round(10*Math.sin(wx*.02+i)),2,H)}}
- }
+ function backdrop(cam){landscape(cam,1,g,1)}
  function drawHero(x,y,face,alpha,sq,bob){
   g.save();g.globalAlpha=alpha
   g.translate(Math.round(x),Math.round(y)+bob)
   const sx=1+Math.max(0,sq)*.35-Math.max(0,-sq)*.18,sy=1-Math.max(0,sq)*.3+Math.max(0,-sq)*.2
   g.scale(face*sx,sy)
-  g.drawImage(sprite,-10,-20)
+  const pose=!sim.ground?(sim.vy<0?5:7):Math.abs(sim.vx)>12?Math.floor(sim.s/7)%4:-1
+  kitten(g,0,0,pose,20)
   g.restore()
  }
  function drawCoin(x,y,tm){
-  const w=[4,3,1,3][Math.floor(tm*7)%4]
-  px(x-w-1,y-4,2*w+2,8,INK);px(x-w,y-5,2*w,10,INK)
-  px(x-w,y-4,2*w,8,GOLD)
-  if(w>1){px(x-w+1,y-3,1,4,'#fffbe0');px(x+w-1,y-2,1,5,'#d9a640')}
+  Frames.sprite(g,'guild',6,x,y,11,.5,.5,2+9*Math.abs(Math.cos(tm*4)))
  }
  function render(tm){
   const s=sim,cam=Math.round(s.camX)
@@ -322,7 +272,7 @@ window.mountPractice=function(root,en,step){
   g.fillStyle=shade;g.fillRect(0,104,W,H-104)
   for(const p of PLATS){
    if(p.x+p.w<cam-2||p.x>cam+W+2)continue
-   for(let x=p.x;x<p.x+p.w;){const sx=x%W,w=Math.min(W-sx,p.x+p.w-x);g.drawImage(tile,sx,0,w,61,x-cam,p.y-6,w,61);x+=w}
+   ledge(g,p.x-cam,p.w,p.y,1,p.x)
    if(p.y+55<H)px(p.x-cam,p.y+55,p.w,H-p.y-55,INK)
    px(p.x-cam,p.y+4,1,H,'#151726');px(p.x+p.w-cam-1,p.y+4,1,H,'#151726')
   }

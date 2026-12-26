@@ -46,7 +46,7 @@ entry('double-jump',['二段跳','Double Jump'],advanced,
   ground()
   const u=t-1.15,x=47+95*t,fall=Math.sqrt(v/160)
   const h=u<0||!v?arc(t-.3,40):Math.max(0,20.4+v-160*(u-fall)**2)
-  if(v<35||u<.45){disc(207,33,7,ink);disc(207,33,5,gold)}
+  if(v<35||u<.45){Frames.sprite(ctx,'guild',6,207,33,15,.5,.5)}
   if(u>=0&&v)spark(156,86,u,18)
   hero(x,106-h)
 })
@@ -70,7 +70,7 @@ entry('apex-hang',['顶点滞空','Apex Hang'],advanced,
  ['滞空时间','Hang time'],[0,1000,50,700,'ms',0],(t,v)=>{
   ground()
   const y=s=>106-arc((s-.35-Math.min(v/1000,Math.max(0,s-.95)))/1.2,58)
-  for(let i=.4;i<t;i+=.08)box(40+i*100,y(i),3,2,'white')
+  for(let i=.4;i<t;i+=.08){disc(40+i*100,y(i),1.8,'#161b40b0');disc(40+i*100,y(i),1.1,'white')}
   for(let x=125;x<224;x+=10)for(let j=0;j<5;j++)box(x-j,96+j*2,j*2+1,2,red)
   hero(40+t*100,y(t))
 })
@@ -92,10 +92,10 @@ entry('wall-slide',['滑墙','Wall Slide'],advanced,
  ["角色初始以 160 px/s 竖直下落，当朝墙面按住方向键贴墙时，把下落速度上限锁定在 $。在墙体一侧绘制高度刻度，一旦离开墙面或落地就取消限速。","Drop vertically at 160 px/s, and cap the fall speed at $ whenever the player holds into the wall. Draw height ticks along the wall surface, and lift the speed cap as soon as the character leaves the wall or lands."],
  ['下滑限速','Slide speed'],[30,160,5,40,'px/s',160],(t,v)=>{
   ground()
-  box(202,0,34,106,ink)
+  masonry(202,-10,34,116)
   for(let i=5;i<106;i+=10)box(202,i,10,2,gold)
   const y=Math.min(106,24+v*Math.max(0,t-.35))
-  hero(194,y)
+  hero(193,y)
   tag(y<106?v+' px/s':'0 px/s',130,y-18)
 })
 
@@ -104,7 +104,7 @@ entry('wall-jump',['蹬墙跳','Wall Jump'],advanced,
  ["平台在左边，小猫却先贴到了右侧墙面。顺势蹬墙反跳出去，借这股侧向力划过半空，正好稳稳踩上左边的小平台。","The target ledge sits to the left while the cat is pinned against the right wall. Kicking off the wall sends it arcing back across the gap to land squarely on the small platform."],
  ["让角色在离地 18 px 的墙面位置蹬墙起跳，向左飞出 $ 的水平距离，并在 1 秒内沿抛物线落回相同高度。若该距离为零则关闭蹬墙触发，没踩中平台就让角色继续下坠。","Launch off the wall from 18 px above the floor, covering $ to the left along a parabolic arc that returns to the starting height in one second. Disable the wall kick when the distance is zero, and keep falling if the character misses the platform."],
  ['蹬墙距离','Kick distance'],[0,200,10,150,'px',0],(t,v)=>{
-  ground();ground(88,80,88);box(288,0,36,106,ink)
+  ground();ground(88,80,88);masonry(288,-10,36,116)
   const u=t-.7,x=280-v*clamp(u),land=v>=112&&v<=192
   const y=u<0?88+u*65:!v?88+65*u:u<=1?88-arc(u,48):land?88:88+(u-1)*192*u
   hero(x,Math.min(106,y))
@@ -116,12 +116,25 @@ entry('glide',['滑翔','Gliding'],advanced,
  ["站在悬崖边直接跳肯定会掉进深谷。等跃出崖口立刻展开滑翔翼，顺着缓坡一路飘过谷底，就能轻松降落在对岸。","A regular leap off a high cliff drops you straight into the canyon. Popping the glider open right after jumping turns that steep fall into a long drift that carries you across to the far bank."],
  ["角色保持 110 px/s 的水平速度向前飞行，原本下降速度为 120 px/s，展开滑翔翼后把下降速度削减 $。实时判断落点位置，接触地面时自动收起滑翔翼。","Keep moving forward at 110 px/s from a 120 px/s fall, cutting the downward speed by $ once the glider opens. Track where the character touches down and fold the glider away on ground contact."],
  ['减速比例','Sink reduction'],[0,80,5,75,'%',0],(t,v)=>{
-  ground();ground(0,60,42);box(0,92,60,14,ink);ground(245,139,96)
+  ground();ground(0,60,42);ground(245,139,96)
   const speed=120*(1-v/100),far=60+110*54/speed>=245
   const u=Math.min(Math.max(0,t-.2),(far?54:64)/speed),x=60+110*u,y=42+speed*u
   if(v&&t>.2&&y<(far?96:106)){
-   box(x-1,y-27,2,12,ink)
-   for(let i=-20;i<=20;i++)box(x+i,y-30+Math.abs(i)/3,1,4,red)
+   ctx.save();ctx.translate(x,y-33)
+   const g=ctx.createLinearGradient(0,-8,0,8)
+   g.addColorStop(0,'#ffe7a4');g.addColorStop(.5,'#f04627');g.addColorStop(1,'#6b2029')
+   ctx.strokeStyle='#502631';ctx.lineWidth=.9
+   for(const a of [-15,0,15]){
+    ctx.beginPath();ctx.moveTo(a,1);ctx.lineTo(0,16);ctx.stroke()
+   }
+   for(let i=-2;i<2;i++){
+    const a=i*12
+    ctx.beginPath();ctx.moveTo(a,3+Math.abs(a)*.16)
+    ctx.quadraticCurveTo(a+5,-1,a+12,3+Math.abs(a+12)*.16)
+    ctx.quadraticCurveTo(a+6,-12+Math.abs(a+6)*.44,a,3+Math.abs(a)*.16)
+    ctx.fillStyle=g;ctx.fill();ctx.stroke()
+   }
+   ctx.restore()
   }
   hero(x,y)
 })
@@ -148,7 +161,7 @@ entry('platform-momentum',['平台速度继承','Platform Momentum'],advanced,
  ['继承比例','Inheritance'],[0,100,5,100,'%',0],(t,v)=>{
   ground()
   const u=t-.7,p=42+t*100,land=120*(1-v/100)<=36
-  box(p-36,84,72,8,ink);box(p-36,84,72,3,gold)
+  Frames.sprite(ctx,'platform',stage.zone%4,p,82,11,.5,0,72)
   const x=u<=0?p:u>=1.2&&land?p-1.2*(100-v):112+Math.min(u,1.326)*v
   const y=u<=1.2||land?84-arc(u/1.2,52):Math.min(106,84+175*(u-1.2))
   hero(x,y)

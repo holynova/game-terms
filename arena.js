@@ -9,84 +9,34 @@
  function line(x,y,u,v,c,w=2){
   ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()
  }
- const shapes=new Map()
- function plate(d,c,outline=rim){
-  if(!shapes.has(d))shapes.set(d,new Path2D(d))
-  const p=shapes.get(d)
-  ctx.fillStyle=c;ctx.fill(p)
-  if(outline){ctx.strokeStyle=outline;ctx.lineWidth=1.25;ctx.stroke(p)}
- }
  function ruin(night=false){
   ctx.lineJoin='round'
-  box(0,0,384,140,night?'#24233e':'#21534d')
-  box(0,30,384,83,rim)
-  box(0,32,384,78,night?'#775c71':'#aea690')
-  for(let j=0;j<3;j++)for(let i=-1;i<12;i++){
-   const x=i*36+j%2*18,y=35+j*24
-   box(x,y,35,23,night?'#54405f':(i+j)%3?'#808590':'#858c96')
-   box(x,y,35,1,night?'#a17886':'#c5c5b9')
-   box(x+8,y+5,10,2,'#191b361c')
-  }
-  for(const y of [7,135]){
-   for(let i=0;i<31;i++){
-    const x=i*13,h=y+(i*17%21)-10
-    orb(x,h,14,night?'#332a51':'#153e46')
-    orb(x,h-4,11,night?'#543d68':'#287260')
-    orb(x-2,h-6,7,night?'#70517c':'#449876')
-    orb(x+2,h-7,2,night?'#ba7792':'#a6c563')
-   }
-  }
-  for(const y of [33,108]){
-   box(0,y,384,1,sand)
-   for(const x of [12,83,301,372]){
-    box(x-8,y-6,16,12,rim);box(x-6,y-6,12,9,'#847894')
-    orb(x,y-2,4,night?ember:teal,rim)
-   }
-  }
+  fieldPlate(night?'range':'table',night?2:1,night?1:.5)
+  box(0,-10,384,160,night?'#050e272f':'#081b3045')
  }
  function hp(x,y,p,color,w=36){
   box(x-w/2-1,y-1,w+2,7,rim);box(x-w/2,y,w*clamp(p),5,color)
  }
  function pawn(x,y,color=teal,scale=1){
-  ctx.save();ctx.translate(x,y);ctx.scale(scale*(color===teal?1:-1),scale)
-  orb(0,3,9,'#16142966')
-  plate('M-8 -3L-10 7 -3 5 1 9 6 5 5 -4Z',color)
-  plate('M-7 -2L-4 -9 4 -10 8 -4 6 3 -3 4Z','#d6e2e3')
-  plate('M-4 -2L8 -3 6 2 -4 2Z',rim)
-  box(1,-2,4,2,color)
-  plate('M-4 -8L-5 -12 4 -10 2 -6Z',color)
-  line(8,6,13,-5,rim,3);line(9,4,13,-5,sand,1.5)
-  ctx.restore()
+  Frames.shadow(ctx,x,y+8,15*scale,4*scale)
+  Frames.sprite(ctx,'units',color===teal?0:1,x,y+8,25*scale)
  }
  function mage(x,y,t,color=teal,scale=1){
-  ctx.save();ctx.translate(x,y);ctx.scale(color===teal?scale:-scale,scale)
-  orb(-1,5,12,'#19163380')
-  ctx.translate(0,Math.sin(t*7)*1.3)
-  plate('M-6 -9Q-17 -2 -16 11L-8 9 -9 14 6 11 9 -5Z',color)
-  plate('M-5 -7L-9 7 0 12 6 8 4 -5Z','#444369')
-  plate('M-9 -4L-14 -16 -3 -13 5 -18 10 -4 5 2 -6 2Z',color)
-  plate('M-5 -4L3 -10 8 -5 6 1 -4 1Z',rim)
-  box(0,-5,2,3,'white');box(5,-5,2,3,'white')
-  line(10,12,14,-10,rim,4);line(10,12,14,-10,sand,2)
-  orb(14,-11,5,sand,rim);orb(14,-11,3,color)
-  orb(10,2,3,'#fff5be',rim)
-  ctx.restore()
+  const ally=color===teal
+  Frames.shadow(ctx,x,y+11,21*scale,5*scale)
+  Frames.sprite(ctx,'guild',ally?0:1,x,y+11+Math.sin(t*4)*.8,36*scale)
+  shine(x+(ally?12:10)*scale,y+11-31*scale,7*scale,color)
  }
  function shot(age,x,y,u,v,color=teal,duration=.35){
   if(age<0||age>duration+.3)return
   if(age>=duration){spark(u,v,age-duration,17);return}
   const p=age/duration,a=x+(u-x)*p,b=y+(v-y)*p
   line(a,b,a-(u-x)*.13,b-(v-y)*.13,color,3)
-  orb(a,b,5,color,rim);orb(a,b,2,'white')
+  shine(a,b,14,color);orb(a,b,4,color);orb(a,b,2,'white')
  }
  function turret(x,y,color){
-  orb(x,y,20,rim);orb(x,y,17,'#777693',sand)
-  orb(x,y,13,'#343553',rim)
-  ctx.save();ctx.translate(x,y)
-  plate('M-14 2L-15 -17 -5 -11 5 -11 15 -17 14 2 0 12Z','#c2c3cf')
-  plate('M-8 -9L0 -24 8 -9 0 4Z',color)
-  plate('M0 -21L6 -9 0 -1Z','#fff9cd',null)
-  ctx.restore()
+  Frames.shadow(ctx,x,y+12,25,6)
+  Frames.sprite(ctx,color===teal?'units':'guild',2,x,y+14,49)
  }
  entry('last-hit',['补刀','Last Hit'],lane,
  ['小兵倒下时，打出最后一击的英雄获得金币。观察自己的法球落地时，小兵还剩多少生命。','The hero who lands the finishing blow earns gold. Watch the minion’s health as your spell lands.'],
@@ -108,6 +58,7 @@
   hp(256,46,health/60,ember,48)
   tag(health+' HP',256,12)
   tag(tr('金币 ','Gold ')+(earned?'+30':'0'),69,11,earned?'#886113':rim)
+  if(earned)Frames.sprite(ctx,'guild',6,256,83-30*clamp((t-hit)*2),15,.5,.5)
  })
  entry('freeze-lane',['控线','Lane Freeze'],lane,
  ['让交战点留在己方塔前。这里用双方每秒清掉的小兵数演示兵线的移动方向。','Hold the clash near your own tower. The difference in clear rates determines which way the wave drifts here.'],
@@ -171,7 +122,7 @@
  ['在路中央放置持续 $、视野半径 80 px 的守卫。敌人从右侧以每秒 120 px 移动，仅在有效范围内显示。','Place a ward in the lane center for $ with an 80 px radius. Move an enemy from the right at 120 px/s. Reveal it only within active vision.'],
  ['守卫时长','Ward duration'],[300,3000,100,2400,'ms',700],(t,v)=>{
   ruin();const x=372-120*t,on=t<v/1000
-  box(0,0,384,140,'#12142a9e')
+  box(0,-10,384,160,'#12142a9e')
   if(on){
    orb(192,52,80,'#64fff530',teal)
    line(192,47,192,63,sand,5);orb(192,47,11,sand,rim);orb(192,47,7,teal,rim)
@@ -197,7 +148,7 @@
  ['中路把对手逼向河道。打野早点动身，才有机会从侧面截住对手。','A laner forces the enemy toward the river. An early rotation lets the jungler cut off the escape.'],
  ['红方从横坐标 140 以每秒 70 px 撤退。蓝方援兵延迟 $ 后从侧路用 0.6 秒抵达 266 处，提前到达则拦截。','Retreat east from x=140 at 70 px/s. After $, send a flanker down the side path to x=266 in 0.6 seconds. Stop the enemy if help arrives in time.'],
  ['出发延迟','Start delay'],[0,2000,100,750,'ms',1600],(t,v)=>{
-  ruin();box(245,0,42,74,'#8594a1')
+  ruin();masonry(245,-10,42,84)
   const p=clamp((t-v/1000)/.6),caught=v<=1200&&t>=1.8,x=caught?266:140+t*70
   mage(x-64,78,t);mage(x,78,t,ember);mage(266,9+36*p,t)
   if(caught)orb(x,78,22,'#ffbd3636',gold)
@@ -207,7 +158,7 @@
  function duel(t,health,enemy,age,reverse=false){
   ruin(true)
   mage(84,79,t,teal,1.5)
-  if(enemy>0)monster(245,105,1.25,t,reverse?-1:age)
+  if(enemy>0)monster(245,108,1.0,t,reverse?-1:age)
   else orb(277,96,11,'#332841',sand)
   hp(85,36,health/100,teal,77);hp(283,36,enemy/100,ember,77)
   tag(health+' HP',85,9);tag(enemy+' HP',283,9)

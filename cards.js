@@ -21,42 +21,24 @@
  }
  function table(){
   ctx.lineJoin='round'
-  const cloth=ctx.createRadialGradient(192,50,15,192,70,211)
-  cloth.addColorStop(0,'#365166')
-  cloth.addColorStop(1,'#19192f')
-  panel(0,0,384,140,0,cloth)
-  for(let i=0;i<384;i+=24)for(let j=0;j<140;j+=24){
-   panel(i+11,j+11,2,2,1,'#f2daaa26')
-  }
-  panel(5,5,374,130,8,'transparent','#af915a80')
-  for(const x of [12,372])for(const y of [12,128]){
-   panel(x-2,y-2,4,4,2,bronze)
-  }
+  Frames.sprite(ctx,'table',3,0,-10,160,0,0,384)
  }
- function sword(){
-  shape('M-13 9L7 -15 15 -17 14 -9 -9 12Z','#afdee7',night)
-  shape('M-10 9L7 -14 14 -16Z',cream)
-  shape('M-14 15L-7 6 -5 8 -11 17Z','#e59757',night)
-  shape('M-15 4L-11 3 -1 11 -2 16Z','#ffd262',night)
- }
- function shield(){
-  shape('M-14 -12L0 -17 14 -12 12 5Q9 12 0 17Q-11 11 -12 5Z','#ffc974',night)
-  shape('M-10 -9L0 -13 10 -9 8 4 0 12 -8 4Z','#27628c',night)
-  shape('M0 -12L9 -9 7 4 0 10Z','#64c8dc')
-  shape('M0 -7L2 -3 6 -2 2 0 0 6 -2 0 -6 -2 -2 -3Z',cream)
- }
- function bolt(){
-  shape('M5 -17L-14 3 -3 2 -7 18 15 -5 3 -4 11 -17Z','#ffcb58',night)
-  shape('M5 -15L-11 2 -4 0Z',cream)
- }
+ function sword(){Frames.sprite(ctx,'units',3,0,0,35,.5,.5)}
+ function shield(){Frames.sprite(ctx,'units',4,0,0,35,.5,.5)}
+ function bolt(){Frames.sprite(ctx,'units',5,0,0,35,.5,.5)}
  const faces=[['#a73c42',sword],['#235486',shield],['#704899',bolt]]
  function card(x,y,face,scale=1,tilt=0,cost){
   ctx.save()
   ctx.translate(x,y);ctx.rotate(tilt);ctx.scale(scale,scale)
-  panel(-22,-30,46,65,5,'#09081c70')
-  panel(-23,-32,46,64,5,cream,night,1.6)
-  panel(-20,-29,40,58,3,face<0?'#343660':faces[face][0],bronze)
-  shape('M0 -26L18 0 0 26 -18 0Z','#20172b57','#fff1b780')
+  Frames.shadow(ctx,0,31,32,8,.7)
+  panel(-23,-32,46,64,4,'#1a1423',bronze,1.2)
+  const g=ctx.createLinearGradient(0,-30,0,30)
+  g.addColorStop(0,'#17162a');g.addColorStop(.52,face<0?'#343660':faces[face][0])
+  g.addColorStop(1,'#150e24')
+  panel(-21,-30,42,60,3,g,'#ffdb92',.6)
+  shape('M0 -26L18 0 0 26 -18 0Z','#20172b57','#fff1b750')
+  for(const j of [-1,1])for(const i of [-1,1])
+   splinter(i*17,j*26,j*Math.PI/2,4,1.5,'#f6c870')
   if(face<0){
    shape('M0 -19L4 -4 13 0 4 4 0 19 -4 4 -13 0 -4 -4Z',bronze)
    shape('M0 -7L4 0 0 7 -4 0Z',cream)
@@ -67,6 +49,7 @@
   }
   ctx.restore()
  }
+ window.dealCard=card
  const ease=p=>1-(1-clamp(p))**3
  function deal(t,n,capacity){
   table()

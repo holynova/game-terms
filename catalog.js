@@ -155,12 +155,6 @@ const featureData = [
 const referenceValues = [0, 160, 160, 0, 0, 0, 0, 0, 100]
 let viewport,
   cycle = 0
-const backdrop = document.createElement('canvas')
-backdrop.width = 384
-backdrop.height = 140
-landscape()
-backdrop.getContext('2d').drawImage(ctx.canvas, 0, 0)
-
 const melee = [42, 0, 280, 120]
 const framing = {
   hitstop: melee,
@@ -207,49 +201,42 @@ function drawStrike(out, values, t, story, tile) {
   ctx.save()
   ctx.fillStyle = '#4caecd'
   ctx.fillRect(0, 0, w, h)
-  ctx.imageSmoothingEnabled = false
+  ctx.imageSmoothingEnabled = true
   ctx.translate(w / 2, h / 2)
   ctx.scale(r * z, r * z)
   ctx.translate(-center + j * Math.sin(126 * elapsed), -66 + j * 0.65 * Math.cos(elapsed * 99))
-  landscape()
+  landscape(0, 1, ctx, stage.zone, true)
   ground()
   if (story) {
     const success = back >= 40
     const t0 = clamp((u - 0.43) / 0.53),
       jump = success ? 4 * t0 * (1 - t0) : 0
     // The cat takes shelter above the trail. Crossing the marker resolves the encounter.
-    box(0, 53, 86, 6, '#34283b')
-    box(0, 52, 85, 2, '#ffd497')
-    box(73, 58, 5, 48, '#493142')
-    box(73, 58, 2, 48, '#ce9561')
-    hero(67, 52 - jump * 15)
+    ledge(ctx, 0, 86, 52, stage.zone)
+    kitten(ctx, 67, 52 - jump * 15, jump ? 6 : -1)
     box(239, 101, 2, 9, gold)
     box(234, 111, 12, 2, '#d8892f')
     if (success && t0 > 0.5) {
-      for (const [row, line] of ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000'].entries())
-        for (let col = 0; col < line.length; col++)
-          if (line[col] === '1') box(77 + 2 * col, 13 + row * 2, 2, 2, '#e93534')
+      Frames.sprite(ctx, 'guild', 7, 83, 20 - jump * 5, 12)
     }
   }
-  if (dash && t < start + 0.2) {
+  const rushing = dash && t > start - 0.18 && t < start
+  if (dash && t > start - 0.18 && t < start + 0.13) {
     for (let n = 4; n > 0; n--) {
       ctx.save()
-      ctx.globalAlpha = (5 - n) * 0.085
-      fighter(pos(t - n * 0.042), 106, 1, 0)
+      ctx.globalAlpha = (5 - n) * 0.115 * clamp((start + 0.13 - t) / 0.13)
+      fighter(pos(t - n * 0.042), 106, 1, 0, 'dash')
       ctx.restore()
     }
   }
-  monster(199 + back, 106 - 4 * k * (1 - k) * kick * 0.3, 1, u, u)
-  fighter(pos(t), 106, 1, phase)
-  if (u >= 0 && u < 0.53) {
-    for (let n = 0; n < count; n++) {
-      const a = n * 2.4,
-        dist = (8 + Math.sqrt(u) * 53) * (1 + 0.5 * Math.sin(n * 3.1))
-      const x = 199 + Math.cos(a) * dist,
-        y = 70 + Math.sin(a) * dist + 75 * u * u
-      box(x, y, 4 - u * 6, 4 - u * 6, [red, gold, '#fffde0'][n % 3])
-    }
+  monster(199 + back, 106 - 4 * k * (1 - k) * kick * 0.3, 1, u, u, 106)
+  fighter(pos(t), 106, 1, phase, rushing ? 'dash' : 'hammer')
+  if (u >= 0 && u < 0.1) {
+    const f = 1 - u * 10
+    shine(199, 70, 34 * f, '#ffbe47')
+    for (const a of [0.18, 1.84, 3.32, 4.98]) splinter(199, 70, a, 28 * f, 3 * f, '#fffbd8')
   }
+  spark(199, 70, u, 67, count)
   ctx.restore()
   out.drawImage(ctx.canvas, 0, 0)
 }
@@ -288,12 +275,43 @@ function stageTime(term) {
   return term.featured ? 3.6 : 3
 }
 function thumbTime(term) {
-  return term.featured ? [1.07, 1.12, 1.68, 1.39, 1.84, 1.43, 1.37, 1.42, 1.74][term.slot] : 1.26
+  const posters = {
+    'jump-arc': 0.68,
+    gravity: 1.08,
+    squash: 1.68,
+    height: 1.13,
+    'active-frames': 1.055,
+    iframes: 1.46,
+    parry: 1.055,
+    flash: 1.055,
+    charge: 1.42,
+    hitbox: 1.04,
+    hurtbox: 1.04,
+    'crit-damage': 1.08,
+    'wave-clear': 0.73,
+    'last-hit': 1.48,
+    turnaround: 1.94,
+    retry: 0.72,
+    rejection: 1.97,
+    cancel: 1.91,
+    'chip-bar': 1.55,
+    telegraph: 1.32,
+    'fast-fall': 1.4,
+    'air-control': 1.73,
+    'pickup-fly': 1.38,
+    reload: 1.16,
+    'tower-range': 1.17,
+    'speed-lines': 0.53,
+    vignette: 1.4,
+  }
+  if (posters[term.id]) return posters[term.id]
+  return term.featured ? [1.07, 1.12, 1.68, 1.39, 1.56, 1.43, 1.37, 1.42, 1.74][term.slot] : 1.26
 }
 function segmentsFor(term) {
   return term.featured ? tr(['出手', '命中', '收招'], ['Swing', 'Hit', 'Return']) : []
 }
 function drawDemo(el, term, t, seconds, values, base = false, segment = null) {
+  setStage(term.id, t)
   const out = el.getContext('2d')
   if (term.featured) {
     const selected = segment?.ids || [term.id]
@@ -301,27 +319,35 @@ function drawDemo(el, term, t, seconds, values, base = false, segment = null) {
     drawStrike(out, settings, t, !!segment, el.hasAttribute('data-thumb'))
     return
   }
-  const [left, top, width, height] = framing[term.id] || [0, 0, 384, 140]
+  // Preserve circles, trajectories and hitboxes with one scale on both axes.
+  // The extra 10 units above and below the field carry scenery past the safe area.
+  const [x, y, w, h] = framing[term.id] || [0, 0, 384, 140]
+  const aspect = el.width / el.height
+  const width = Math.min(384, Math.max(w, h * aspect))
+  const height = width / aspect
+  const left = Math.min(384 - width, Math.max(0, x + (w - width) / 2))
+  const top = Math.min(150 - height, Math.max(-10, y + (h - height) / 2))
   const scale = el.hasAttribute('data-thumb') ? 2 : 3
   viewport = { left, top, width, height, scale }
-  if (ctx.canvas.width !== 384 * scale || ctx.canvas.height !== 140 * scale) {
+  if (ctx.canvas.width !== 384 * scale || ctx.canvas.height !== 160 * scale) {
     ctx.canvas.width = 384 * scale
-    ctx.canvas.height = 140 * scale
+    ctx.canvas.height = 160 * scale
   }
   ctx.save()
   try {
     ctx.scale(scale, scale)
-    ctx.imageSmoothingEnabled = false
-    ctx.drawImage(backdrop, 0, 0)
+    ctx.translate(0, 10)
+    ctx.imageSmoothingEnabled = true
+    landscape()
     term.draw(t, base ? term.baseline : values[term.id])
   } finally {
     ctx.restore()
   }
-  out.imageSmoothingEnabled = false
+  out.imageSmoothingEnabled = true
   out.drawImage(
     ctx.canvas,
     left * scale,
-    top * scale,
+    (top + 10) * scale,
     width * scale,
     height * scale,
     0,

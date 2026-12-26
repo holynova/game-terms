@@ -22,7 +22,7 @@
     const up=fall?.68:v/1000,down=fall?up/Math.sqrt(v):.5
     const y=s=>106-60*(1-((s-up)/(s<up?up:down))**2)
     ground()
-    for(let s=0;s<=up+down;s+=.04)box(92+s*90,y(s),2,2,'white')
+    for(let s=0;s<=up+down;s+=.04)trailPoint(92+s*90,y(s))
     box(92+(up+down)*90,105,4,5,red)
     hero(65+t*90,y(Math.min(up+down,Math.max(0,t-.3))))
    })
@@ -42,8 +42,8 @@
  ['身体碰撞体决定角色在哪里被墙挡住。观察脚下的蓝框与墙之间有没有空隙。','The body collider determines where a wall stops movement. Watch its right edge.'],
  ['贴墙时角色还隔了一个身位，可能是碰撞体太宽。','An oversized collider can leave a gap between a wall and the sprite.'],
  ['把角色身体碰撞宽度改为 $，从脚底中心向两侧展开。靠墙时阻止穿透，不修改受击范围。','Set a $ body width centered at the feet. Stop at walls without changing the hurtbox.'],['身体宽度','Body width'],[8,54,2,16,'px',42],(t,v)=>{
-  ground();box(210,45,36,61,ink);box(210,45,36,4,gold)
-  const x=Math.min(210-v/2,60+112*t);hero(x,106);outline(x-v/2,86,v,20,'#18dcff')
+  ground();masonry(210,45,36,61)
+  const x=Math.min(210-v/2,60+112*t);kitten(ctx,x,106,x>=210-v/2?-1:Math.floor(t*12)%4,20);outline(x-v/2,86,v,20,'#18dcff')
  })
  entry('telegraph',['攻击预警','Attack Telegraph'],combat,
  ['攻击前先亮出危险区域。两边都是 1.5 秒落下，区别是能提前多久看到危险。','Reveal the danger zone before impact. Both strikes land at 1.5 seconds.'],
@@ -51,7 +51,11 @@
  ['落雷前 $ 标出命中范围。预警阶段没有伤害，落雷时按相同位置结算一次。','Mark the strike zone $ before impact. Only deal damage at impact inside the marked area.'],['预警时长','Warning'],[0,1300,50,900,'ms',150],(t,v)=>{
   ground();hero(195,106)
   if(t>=1.5-v/1000&&t<1.5){box(160,102,70,5,red);tag('!',195,35,red)}
-  if(t>=1.5&&t<1.7)box(160,0,70,106,gold)
+  if(t>=1.5&&t<1.7){
+   const glow=ctx.createLinearGradient(160,0,230,0)
+   for(const [p,c] of [[0,'#ff580077'],[.2,'#ffad2ddd'],[.5,'#fffab2'],[.8,'#ffad2ddd'],[1,'#ff580077']])glow.addColorStop(p,c)
+   box(160,-10,70,116,glow)
+  }
   spark(195,100,t-1.5,38)
  })
  entry('cancel',['动作取消窗口','Cancel Window'],fight,
@@ -77,9 +81,9 @@
   fail?['玩家只有两点法力。试着打出三费牌，检查手牌和法力有没有误扣。','Try a three-cost card with two mana. Check that both card and mana remain.']:['用浅色标出将减少的血量，避免玩家把预计伤害当成已经结算。','Use a ghost segment to distinguish expected damage from actual damage.'],
   fail?['法力不足时在卡牌旁显示缺少的点数，持续 $。卡牌归位，资源不变。','Show missing mana beside the card for $. Return it without spending resources.']:['松手前 $ 显示目标预计损失的 30 点生命。取消时还原，松手时只扣一次。','Preview 30 damage for $ before release. Undo on cancel and apply once on release.'],
   fail?['提示时长','Notice']:['预览时长','Preview'],[0,1400,50,1100,'ms',0],(t,v)=>{
-   box(0,0,384,140,'#202336');const d=t-1.6
+   Frames.sprite(ctx,'table',3,0,-10,160,0,0,384);const d=t-1.6
    const u=clamp(t-.5)*(fail?1-clamp(d*4):1)
-   if(fail||d<0){box(36+130*u,62-34*u,50,66,gold);box(39+130*u,65-34*u,44,60,'#713238');tag('◆ 3',61+130*u,82-34*u)}
+   if(fail||d<0)window.dealCard(61+130*u,95-34*u,0,1,-.14*(1-u),3)
    tag(fail?'◆ 2':'◆ '+(d<0?3:0),61,13)
    monster(260,110,1,d,fail?-1:d);box(240,30,120,8,'#111')
    box(240,30,!fail&&d>=0?84:120,8,'#b9f372')
@@ -90,7 +94,7 @@
  ['掉进坑后，从最近的安全位置恢复。调节等待时间，看看多久可以再练一次。','After a fall, resume from a safe spot. Adjust the time until the next attempt.'],
  ['反复练同一个跳跃时，缩短等待可以让人记住上次是哪里出了错。','A quick retry keeps the previous mistake fresh.'],
  ['掉坑后等待 $，将角色放回安全旗帜处。清空旧输入，避免复活时自动起跳。','After falling, wait $, respawn at the flag and clear stale jump inputs.'],['重试等待','Retry delay'],[0,1500,50,250,'ms',1250],(t,v)=>{
-  ground(0,160);ground(240,144);box(77,67,2,39,ink);box(79,67,20,12,red)
+  ground(0,160);ground(240,144);pennant(77,106,red)
   if(t<1.2)hero(80+100*t,106+350*Math.max(0,t-.8)**2)
   else if(t>=1.2+v/1000)hero(80,106)
   else tag(tr('等待重试','Retrying'),192,56)

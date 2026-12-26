@@ -14,8 +14,8 @@ entry('coyote',["土狼时间", "Coyote Time"],move,
   ground(0,152);ground(228,156)
   const x=62+90*t, d=t-1.1,ok=v>=100
   box(152,106,v*.09,2,red)
-  for(let i=0;i<1;i+=.045)box(161+i*90,107-arc(i,65),2,2,'white')
-  tag(tr('离地 +100 ms','Off ledge +100 ms'),161,13)
+  for(let i=0;i<1;i+=.045)trailPoint(161+i*90,107-arc(i,65))
+  tag(tr('离地 +100 ms','Off ledge +100 ms'),98,12)
   if(d>=0)tag(ok?tr('起跳成功','Jumped'):tr('错过时机','Too late'),270,65,ok?'#127258':'#bc3417')
   hero(x,106+(t>1?ok&&d>=0?1-clamp(d)-arc(d,65):100*(t-1)**2:0))
 })
@@ -35,7 +35,7 @@ entry('height',["可变跳高", "Variable Jump Height"],move,
  ["按住时长", "Hold time"],[80,400,10,240,'ms',80],(t,v)=>{
  ground()
  const h=18+54*(v-80)/320
- for(let i=0;i<1;i+=.035)box(110+i*128,106-arc(i,72),2,2,'white')
+ for(let i=0;i<1;i+=.035)trailPoint(110+i*128,106-arc(i,72))
  hero(70+80*t,106-arc((t-.5)/(1.6*Math.sqrt(h/72)),h))
  tag(Math.round(h)+' px',260,86-h)
 })
@@ -63,7 +63,7 @@ function strike(t,{target=196,hold=0,force=30,size=32,windup=.8,recovery=.86,exp
  const knock=clamp(motion/.5)
  const phase=attackPhase(motion,windup,recovery,.08,.07)
  ground()
- monster(target+force*knock,106-arc(knock,force?13:0),scale,motion,motion)
+ monster(target+force*knock,106-arc(knock,force?13:0),scale,motion,motion,106)
  fighter(target-64*scale,106,scale,phase)
  if(size)spark(target+2*scale,106-40*scale,motion,size)
  if(explain){
@@ -113,7 +113,12 @@ entry('parallax',["视差滚动", "Parallax Scrolling"],view,
  ["景深强度", "Depth"],[0,100,5,100,'%',0],(t,v)=>{
  const scroll=(t+cycle*3)*120
  landscape(scroll,v/100);scrollingGround(scroll,v/100)
- for(let i=0;i<6;i++)box(i*80-scroll%80,101,4,7,gold)
+ for(let i=0;i<6;i++){
+  const x=i*84-scroll*(1-.65*v/100)%84
+  pennant(x,106,gold)
+  const front=i*84-scroll*(1+.25*v/100)%84
+  for(let j=0;j<8;j++)splinter(front+3*j,143,1.45+.45*Math.sin(j),10+j%4*3,2,'#233f3c')
+ }
  hero(192,106-3*Math.abs(Math.sin(scroll*.08)))
 })
 entry('zoom',["镜头推近", "Camera Zoom"],view,
