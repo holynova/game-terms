@@ -7,7 +7,7 @@ const SPEC={
  delay:[0,200,10,0,'ms'],accel:[0,500,10,90,'ms'],brake:[0,600,10,80,'ms'],
  height:[24,64,2,40,'px'],rise:[160,700,10,320,'ms'],fall:[120,700,10,260,'ms'],
  coyote:[0,200,10,90,'ms'],buffer:[0,200,10,100,'ms'],
- lead:[0,90,5,36,'px'],lag:[0,600,20,160,'ms'],juice:[0,1,1,1,'']
+ lead:[0,90,1,36,'px'],lag:[0,600,20,160,'ms'],juice:[0,1,1,1,'']
 }
 const ROUGH={delay:120,accel:260,brake:420,height:40,rise:520,fall:560,coyote:0,buffer:0,lead:0,lag:520,juice:0}
 const NAMES={
@@ -36,6 +36,8 @@ const CHAPTERS=[
 const PLATS=[[0,300,106],[340,120,106],[500,60,88],[600,100,74],[752,148,106],[930,30,92],[995,30,82],[1060,30,92],[1125,135,106],[1310,190,100]].map(([x,w,y])=>({x,w,y}))
 const COINS=[[140,96],[190,96],[320,80],[400,96],[480,78],[530,74],[580,62],[650,60],[726,52],[826,96],[945,74],[1010,64],[1075,74],[1190,96],[1285,72],[1400,86]]
 const KEYMAP={ArrowLeft:'L',KeyA:'L',ArrowRight:'R',KeyD:'R',Space:'J',ArrowUp:'J',KeyW:'J',KeyZ:'J',KeyK:'J'}
+// Keep the last recording of each exercise during navigation.
+const recordings=new Map()
 window.mountPractice=function(root,en,step){
  step=Math.max(0,Math.min(6,step|0))
  const t=(zh,e)=>en?e:zh
@@ -61,21 +63,25 @@ window.mountPractice=function(root,en,step){
  }
  const others=Object.keys(SPEC).filter(k=>!focus.includes(k))
  root.innerHTML=`<section class="kitten" data-step="${step}" lang="${en?'en':'zh-CN'}">
- <header class="kitten-head"><span class="kitten-chip">${t('第一关 · ','Level 1 · ')}${en?ch[1]:ch[0]}</span><p>${en?ch[3]:ch[2]}</p></header>
+ <div class="kitten-head"><span class="kitten-chip">${t('第一关 · ','Level 1 · ')}${en?ch[1]:ch[0]}</span><p>${en?ch[3]:ch[2]}</p></div>
  <div class="kitten-stage" tabindex="0" role="application" aria-label="${t('小猫平台跳跃关卡','Kitten platformer level')}">
   <canvas class="kitten-view" width="${W*3}" height="${H*3}"></canvas>
   <div class="kitten-hud"><span class="kitten-coins"></span><span class="kitten-mode"></span><span class="kitten-hint"></span></div>
   <div class="kitten-banner" hidden></div>
-  <button type="button" class="kitten-start">▶ ${t('点一下开始','Click to play')}<small>${t('← → 移动 · 空格跳 · E 重放 · R 重置','← → move · Space jump · E replay · R reset')}</small></button>
-  <div class="kitten-pad" aria-hidden="true"><button type="button" data-k="L">◀</button><button type="button" data-k="R">▶</button><button type="button" data-k="J" class="kitten-jump">${t('跳','Jump')}</button></div>
+  <button type="button" class="kitten-start">▶ ${t('开始练习','Start practice')}
+   <small class="kitten-keys">${t('← → 移动 · 空格跳 · E 重放 · R 重来','← → move · Space jump · E replay · R restart')}</small>
+   <small class="kitten-touch">${t('按住方向键移动，点「跳」起跳','Hold an arrow to move. Tap Jump to leap.')}</small>
+  </button>
+  <div class="kitten-pad"><button type="button" data-k="L" aria-label="${t('向左移动','Move left')}">◀</button><button type="button" data-k="R" aria-label="${t('向右移动','Move right')}">▶</button><button type="button" data-k="J" class="kitten-jump">${t('跳','Jump')}</button></div>
  </div>
  <div class="kitten-log${step===0||step===3||step===4?' is-focus':''}">
   <canvas class="kitten-timeline" aria-label="${t('按键与起落时间线','Input and landing timeline')}"></canvas>
+  <div class="kitten-legend">${t('▼ 按跳　▲ 起跳　● 落地　│ 离边','▼ Press　▲ Takeoff　● Land　│ Edge')} <span>${t('黄色为缓冲，青色为土狼时间','Amber = buffer, teal = coyote time')}</span></div>
   <p class="kitten-verdict" aria-live="polite"></p>
  </div>
  <div class="kitten-bar">
-  <button type="button" data-act="replay" class="is-primary">↻ ${t('用当前参数重放同一段输入','Replay same inputs with these settings')}</button>
-  <button type="button" data-act="reset">${t('重置','Reset')}</button>
+  <button type="button" data-act="replay" class="is-primary" disabled>↻ ${t('用当前参数重放','Replay with settings')}</button>
+  <button type="button" data-act="reset" disabled>${t('回到起点','Restart run')}</button>
   <span class="kitten-preset"><button type="button" data-act="rough">${t('粗糙版','Rough')}</button><button type="button" data-act="tuned">${t('调好版','Tuned')}</button></span>
   <button type="button" data-act="copy" class="kitten-copy">${t('复制 AI 提示词','Copy AI prompt')}</button>
  </div>
@@ -110,13 +116,19 @@ window.mountPractice=function(root,en,step){
   return {s:0,x:24,y:106,vx:0,vy:0,face:1,ground:PLATS[0],leftAt:-1e9,leftBy:'',pend:null,hold:{L:0,R:0,J:0},queue:[],
    coins:new Set(),log:[],cp:{x:24,p:PLATS[0]},camX:0,sq:0,done:0,deaths:0,slideFrom:null,slide:null,verdict:null,trace:[],fx:[],flash:0}
  }
- let sim=newSim(),mode='live',rec=[],lastRec=null,ghost=null,replayIdx=0,replayEnd=0
+ let sim=newSim(),mode='live',rec=[],lastRec=recordings.get(step),ghost=null,replayIdx=0,replayEnd=0
+ const replayBtn=$('[data-act=replay]'),restartBtn=$('[data-act=reset]')
+ function updateActions(){
+  replayBtn.disabled=!rec.length&&!lastRec
+  restartBtn.disabled=!rec.length&&mode==='live'
+ }
+ updateActions()
  const now=()=>sim.s*MS
  function feed(ev){
   sim.queue.push({at:ev.s+Math.round(tune.delay/MS),k:ev.k,d:ev.d})
   if(ev.k==='J'&&ev.d)sim.log.push({t:ev.s*MS,type:'raw'})
  }
- function setVerdict(v){sim.verdict=Object.assign({at:now()},v);verdictDirty=true}
+ function setVerdict(v){sim.verdict=Object.assign({at:now(),delay:tune.delay,coyote:tune.coyote,buffer:tune.buffer},v);verdictDirty=true}
  function burst(x,y,n,cols,spd,up){
   if(!tune.juice)return
   for(let i=0;i<n;i++){const a=i/n*Math.PI*2+i;sim.fx.push({x,y,vx:Math.cos(a)*spd*(.5+(i%3)/3),vy:Math.sin(a)*spd*.6-up,life:.5+(i%4)*.08,c:cols[i%cols.length],s:i%3?1:2})}
@@ -130,7 +142,7 @@ window.mountPractice=function(root,en,step){
  }
  function press(){
   const t=now()
-  sim.log.push({t,type:'press'})
+  sim.log.push({t,type:'press',buffer:tune.buffer})
   if(sim.ground){setVerdict({kind:'ground'});jump();return}
   if(sim.leftBy==='edge'&&t-sim.leftAt<=tune.coyote){setVerdict({kind:'coyote',ms:t-sim.leftAt,t1:sim.leftAt,t2:t});jump();return}
   sim.pend={t,late:sim.leftBy==='edge'?t-sim.leftAt:null,edge:sim.leftAt}
@@ -182,12 +194,12 @@ window.mountPractice=function(root,en,step){
    }
   }
   sim.x=Math.max(6,Math.min(WORLD-6,sim.x))
-  if(sim.slideFrom!=null&&sim.vx===0){sim.slide={from:sim.slideFrom,to:sim.x,at:t};sim.slideFrom=null;verdictDirty=true}
+  if(sim.slideFrom!=null&&sim.vx===0){sim.slide={from:sim.slideFrom,to:sim.x,at:t,brake:tune.brake};sim.slideFrom=null;verdictDirty=true}
   // vertical
   if(sim.ground){
    const p=supported()
    if(p)sim.ground=p
-   else{sim.ground=null;sim.leftBy='edge';sim.leftAt=t;sim.log.push({t,type:'edge'})}
+   else{sim.ground=null;sim.leftBy='edge';sim.leftAt=t;sim.log.push({t,type:'edge',coyote:tune.coyote})}
   }
   if(!sim.ground){
    const gUp=2*tune.height/Math.pow(tune.rise/1000,2),gDn=2*tune.height/Math.pow(tune.fall/1000,2)
@@ -232,12 +244,18 @@ window.mountPractice=function(root,en,step){
  }
 
  // ---------- run control ----------
- function resetRun(){sim=newSim();rec=[];mode='live';ghost=null;banner.hidden=true;verdictDirty=true;promptDirty=true}
+ function resetRun(){
+  if(rec.length)lastRec=rec
+  sim=newSim();rec=[];mode='live';ghost=null;banner.hidden=true;verdictDirty=true;promptDirty=true
+  updateActions()
+ }
  function startReplay(){
-  const src=mode==='live'?rec:lastRec
+  const src=rec.length?rec:lastRec
   if(!src||!src.length){flashHint(t('先玩一段，再用新参数重放','Play a bit first, then replay with new settings'));return}
-  ghost=sim.trace.slice();lastRec=src.slice()
+  if(sim.trace.length)ghost=sim.trace.slice()
+  lastRec=src;rec=[]
   sim=newSim();mode='replay';replayIdx=0;replayEnd=lastRec[lastRec.length-1].s+240;banner.hidden=true;verdictDirty=true
+  updateActions()
  }
  function setKey(k,d){
   if(held[k]===d)return
@@ -246,6 +264,7 @@ window.mountPractice=function(root,en,step){
   if(mode==='replayDone'){if(!d)return;resetRun()}
   const ev={s:sim.s,k,d}
   rec.push(ev);feed(ev)
+  if(rec.length===1){updateActions();verdictDirty=true}
  }
  const held={L:0,R:0,J:0}
  function releaseAll(){for(const k in held)if(held[k])setKey(k,0)}
@@ -342,11 +361,11 @@ window.mountPractice=function(root,en,step){
   for(const e of marks){
    const x=X(e.t);if(x<L-1||x>w-5)continue
    if(e.type==='press'){
-    if(tune.buffer)bar(e.t,e.t+tune.buffer,8,4,'rgba(255,207,90,.55)')
+    if(e.buffer)bar(e.t,e.t+e.buffer,8,4,'rgba(255,207,90,.55)')
     lg.fillStyle=LIME;tri(x,10,1)
    }else if(e.type==='raw'){lg.strokeStyle=LIME;lg.lineWidth=1.2;lg.beginPath();lg.moveTo(x-4,27);lg.lineTo(x+4,27);lg.lineTo(x,32);lg.closePath();lg.stroke()}
    else if(e.type==='takeoff'){lg.fillStyle=LIME;tri(x,56,-1)}
-   else if(e.type==='edge'){if(tune.coyote)bar(e.t,e.t+tune.coyote,36,4,'rgba(111,211,199,.7)');lg.fillStyle=CORAL;lg.fillRect(x-1,36,2,18)}
+   else if(e.type==='edge'){if(e.coyote)bar(e.t,e.t+e.coyote,36,4,'rgba(111,211,199,.7)');lg.fillStyle=CORAL;lg.fillRect(x-1,36,2,18)}
    else if(e.type==='land'){lg.fillStyle=CREAM;lg.beginPath();lg.arc(x,45,3.5,0,7);lg.fill()}
    else if(e.type==='fall'){lg.fillStyle=CORAL;lg.font='700 11px system-ui';lg.fillText('✕',x-4,50)}
    else if(e.type==='coin'){lg.fillStyle=GOLD;lg.fillRect(x-2,58,4,4)}
@@ -357,8 +376,6 @@ window.mountPractice=function(root,en,step){
    if(b>L){lg.strokeStyle=bad?CORAL:LIME;lg.lineWidth=1.5;lg.beginPath();lg.moveTo(Math.max(L,a),63);lg.lineTo(b,63);lg.moveTo(Math.max(L,a),60);lg.lineTo(Math.max(L,a),66);lg.moveTo(b,60);lg.lineTo(b,66);lg.stroke()
     lg.fillStyle=bad?CORAL:LIME;lg.font='700 10px system-ui';lg.fillText(Math.round(v.ms)+'ms',Math.min(w-40,b+4),67)}
   }
-  lg.fillStyle='rgba(246,240,225,.5)';lg.font='9px system-ui'
-  lg.fillText(t('▼按下 ▲起跳 ●落地 |离边 黄=缓冲 青=土狼','▼press ▲takeoff ●land |edge amber=buffer teal=coyote'),L,Hh-1+0)
  }
  function tri(x,y,dirn){lg.beginPath();lg.moveTo(x-4,y-3*dirn);lg.lineTo(x+4,y-3*dirn);lg.lineTo(x,y+3*dirn);lg.closePath();lg.fill()}
 
@@ -368,17 +385,18 @@ window.mountPractice=function(root,en,step){
   const v=sim.verdict,ms=v&&Math.round(v.ms)
   if(sim.done&&(!v||v.at<=sim.done))return [t(`过关！金币 ${sim.coins.size}/${COINS.length} · 掉坑 ${sim.deaths} 次 · ${(sim.done/1000).toFixed(1)}s`,`Clear! Coins ${sim.coins.size}/${COINS.length} · falls ${sim.deaths} · ${(sim.done/1000).toFixed(1)}s`),'ok']
   if(!v){
-   if(sim.slide)return [t(`松手后滑行 ${Math.round(Math.abs(sim.slide.to-sim.slide.from))}px · 刹车 ${tune.brake}ms`,`Slid ${Math.round(Math.abs(sim.slide.to-sim.slide.from))}px after release · braking ${tune.brake}ms`),'info']
-   return [t('先跑一段、跳过第一个缺口。每次按跳都会在下方时间线留下记号。','Run and clear the first gap. Every jump press leaves a mark on the timeline.'),'info']
+   if(mode==='live'&&!rec.length&&lastRec)return [t('上次操作已保留。可调参重放，移动或跳跃会开始新录制。','Replay your last run with new settings, or move or jump to record a new run.'),'info']
+   if(sim.slide)return [t(`松手后滑行 ${Math.round(Math.abs(sim.slide.to-sim.slide.from))}px · 刹车 ${sim.slide.brake}ms`,`Slid ${Math.round(Math.abs(sim.slide.to-sim.slide.from))}px after release · braking ${sim.slide.brake}ms`),'info']
+   return [t('先跑一段、跳过第一个缺口。每次按跳都会在时间线留下记号。','Run and clear the first gap. Every jump press leaves a mark on the timeline.'),'info']
   }
   const map={
-   ground:[t('在地面上按跳，立刻起跳','Pressed on the ground: instant jump')+(tune.delay?t(`，但按键晚了 ${tune.delay}ms 才生效`,`, but it took effect ${tune.delay}ms late`):''),tune.delay?'miss':'ok'],
-   coyote:[t(`离边 ${ms}ms 后才按，土狼时间 ${tune.coyote}ms 接住了`,`Pressed ${ms}ms after the edge; coyote time ${tune.coyote}ms saved it`),'ok'],
-   buffer:[t(`落地前 ${ms}ms 就按了，缓冲 ${tune.buffer}ms 记住了它`,`Pressed ${ms}ms before landing; the ${tune.buffer}ms buffer kept it`),'ok'],
-   early:[t(`落地前 ${ms}ms 按跳，缓冲只有 ${tune.buffer}ms，这次按键被吞。调大缓冲，或晚一点按。`,`Pressed ${ms}ms before landing; buffer is only ${tune.buffer}ms, so the press was dropped. Raise the buffer or press later.`),'miss'],
-   late:[t(`跑出平台 ${ms}ms 后才按，土狼时间只有 ${tune.coyote}ms，没跳起来。调大土狼时间，或早一点按。`,`Pressed ${ms}ms after leaving the edge; coyote time is only ${tune.coyote}ms, so no jump. Raise coyote time or press earlier.`),'miss'],
+   ground:[v.delay?t(`在地面上按跳，延迟 ${v.delay}ms 后起跳`,`Ground jump delayed by ${v.delay}ms`):t('在地面上按跳，立刻起跳','Pressed on the ground: instant jump'),v.delay?'miss':'ok'],
+   coyote:[t(`离边 ${ms}ms 后才按，土狼时间 ${v.coyote}ms 接住了`,`Pressed ${ms}ms after the edge; coyote time ${v.coyote}ms saved it`),'ok'],
+   buffer:[t(`落地前 ${ms}ms 就按了，缓冲 ${v.buffer}ms 记住了它`,`Pressed ${ms}ms before landing; the ${v.buffer}ms buffer kept it`),'ok'],
+   early:[t(`落地前 ${ms}ms 按跳，缓冲只有 ${v.buffer}ms，这次按键被吞。调大缓冲，或晚一点按。`,`Pressed ${ms}ms before landing; buffer is only ${v.buffer}ms, so the press was dropped. Raise the buffer or press later.`),'miss'],
+   late:[t(`跑出平台 ${ms}ms 后才按，土狼时间只有 ${v.coyote}ms，没跳起来。调大土狼时间，或早一点按。`,`Pressed ${ms}ms after leaving the edge; coyote time is only ${v.coyote}ms, so no jump. Raise coyote time or press earlier.`),'miss'],
    fell:[t('走出边缘掉进缺口，这次没有按跳。','Walked off into the gap without pressing jump.'),'miss'],
-   pit:[t('跳了但没够到对岸。试试更早起跳，或调上升/下落时间。','Jumped but fell short. Take off later at the edge, or tune rise/fall time.'),'miss']
+   pit:[t('跳了但没够到对岸。试试靠近边缘再起跳，或调上升/下落时间。','Jumped but fell short. Take off later at the edge, or tune rise/fall time.'),'miss']
   }
   return map[v.kind]||['','info']
  }
@@ -409,7 +427,7 @@ window.mountPractice=function(root,en,step){
  function flashHint(m){hintMsg=m;hintTimer=2.2}
  function hud(dt){
   coinsEl.textContent='● '+sim.coins.size+'/'+COINS.length
-  const label=mode==='live'?(rec.length?t('● 录制中','● REC'):t('● 待录制','● READY')):mode==='replay'?t('▶ 重放','▶ REPLAY'):t('重放完 · 按键重新录','Replay done · press to record')
+  const label=mode==='live'?(rec.length?t('● 录制中','● REC'):lastRec?t('可重放','Replay ready'):t('● 待录制','● READY')):mode==='replay'?t('▶ 重放','▶ REPLAY'):t('重放完 · 按键重新录','Replay done · press to record')
   if(modeEl.textContent!==label){modeEl.textContent=label;modeEl.dataset.mode=mode}
   hintTimer=Math.max(0,hintTimer-dt)
   const hint=hintTimer>0?hintMsg:(!armed&&started?t('点画面以继续操控','Click the scene to control'):'')
@@ -434,9 +452,9 @@ window.mountPractice=function(root,en,step){
  const listeners=[]
  const on=(el,ev,fn,opt)=>{el.addEventListener(ev,fn,opt);listeners.push([el,ev,fn,opt])}
  function arm(){armed=true;started=true;startBtn.hidden=true;wakeAudio()}
- const typing=el=>el&&(el.tagName==='INPUT'||el.tagName==='SELECT'||el.tagName==='TEXTAREA'||el.isContentEditable)
+ function focusGame(){arm();stage.focus({preventScroll:true})}
  on(window,'keydown',e=>{
-  if(!armed||e.metaKey||e.ctrlKey||e.altKey||typing(e.target))return
+  if(!armed||e.metaKey||e.ctrlKey||e.altKey||e.target!==stage)return
   const k=KEYMAP[e.code]
   if(k){e.preventDefault();if(!e.repeat)setKey(k,1);return}
   if(e.code==='KeyR'){e.preventDefault();releaseAll();resetRun()}
@@ -444,20 +462,20 @@ window.mountPractice=function(root,en,step){
  })
  on(window,'keyup',e=>{const k=KEYMAP[e.code];if(k&&held[k]){e.preventDefault();setKey(k,0)}})
  on(window,'blur',releaseAll)
- on(document,'pointerdown',e=>{if(!root.contains(e.target)){if(armed)releaseAll();armed=false}},true)
- on(root,'pointerdown',e=>{if(!typing(e.target))arm();else{armed=true;started=true;startBtn.hidden=true}})
- on(stage,'pointerdown',()=>stage.focus({preventScroll:true}))
- on(startBtn,'click',()=>{arm();stage.focus({preventScroll:true})})
+ on(stage,'blur',()=>{armed=false;releaseAll()})
+ on(stage,'focus',()=>{if(started)armed=true})
+ on(stage,'click',e=>{if(!e.target.closest('.kitten-pad'))focusGame()})
  root.querySelectorAll('.kitten-pad button').forEach(b=>{
   const k=b.dataset.k
-  const down=e=>{e.preventDefault();arm();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('is-down');setKey(k,1)}
+  const down=e=>{e.preventDefault();focusGame();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('is-down');setKey(k,1)}
   const up=()=>{b.classList.remove('is-down');setKey(k,0)}
   on(b,'pointerdown',down);on(b,'pointerup',up);on(b,'pointercancel',up);on(b,'lostpointercapture',up)
   on(b,'contextmenu',e=>e.preventDefault())
+  on(b,'click',e=>{if(e.detail===0){focusGame();setKey(k,1);setKey(k,0)}})
  })
  root.querySelectorAll('[data-key]').forEach(el=>{
   on(el,'input',()=>{const k=el.dataset.key;tune[k]=el.type==='checkbox'?(el.checked?1:0):+el.value;const o=root.querySelector(`[data-out="${k}"]`);if(o)o.textContent=fmt(k);remember();verdictDirty=true})
-  if(el.type==='range')on(el,'pointerup',()=>stage.focus({preventScroll:true}))
+  if(el.type==='range')on(el,'pointerup',()=>{if(started)stage.focus({preventScroll:true})})
  })
  async function copyPrompt(){
   const text=promptText()
@@ -473,9 +491,9 @@ window.mountPractice=function(root,en,step){
   const a=b.dataset.act
   if(a==='replay'){releaseAll();startReplay()}
   else if(a==='reset'){releaseAll();resetRun()}
-  else if(a==='rough'||a==='tuned'){for(const k in SPEC)tune[k]=a==='rough'?ROUGH[k]:SPEC[k][3];syncKnobs();remember();flashHint(a==='rough'?t('已换粗糙版：重放同一段输入对比','Rough settings: replay the same inputs to compare'):t('已换调好版：重放对比','Tuned settings: replay to compare'))}
+  else if(a==='rough'||a==='tuned'){for(const k in SPEC)tune[k]=a==='rough'?ROUGH[k]:SPEC[k][3];syncKnobs();remember();flashHint(a==='rough'?t('已换粗糙版','Rough settings'):t('已换调好版','Tuned settings'))}
   else if(a==='copy'){copyPrompt();return}
-  arm();stage.focus({preventScroll:true})
+  if(started||a==='replay'||a==='reset')focusGame()
  }))
  on($('.kitten-prompt'),'toggle',()=>{promptDirty=true})
  let ro=null
@@ -504,6 +522,8 @@ window.mountPractice=function(root,en,step){
 
  const cleanup=function(){
   if(!alive)return
+  releaseAll()
+  if(rec.length||lastRec)recordings.set(step,rec.length?rec:lastRec)
   alive=false;cancelAnimationFrame(raf)
   for(const [el,ev,fn,opt] of listeners)el.removeEventListener(ev,fn,opt)
   listeners.length=0

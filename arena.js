@@ -147,7 +147,7 @@
  ['队友从另一条路线突然加入战斗。看增援赶到路口时，红方是否已经逃走。','An ally joins the fight from another route. Watch whether the enemy has escaped before help arrives.'],
  ['中路把对手逼向河道。打野早点动身，才有机会从侧面截住对手。','A laner forces the enemy toward the river. An early rotation lets the jungler cut off the escape.'],
  ['红方从横坐标 140 以每秒 70 px 撤退。蓝方援兵延迟 $ 后从侧路用 0.6 秒抵达 266 处，提前到达则拦截。','Retreat east from x=140 at 70 px/s. After $, send a flanker down the side path to x=266 in 0.6 seconds. Stop the enemy if help arrives in time.'],
- ['出发延迟','Start delay'],[0,2000,100,750,'ms',1600],(t,v)=>{
+ ['出发延迟','Start delay'],[0,2000,50,750,'ms',1600],(t,v)=>{
   ruin();masonry(245,-10,42,84)
   const p=clamp((t-v/1000)/.6),caught=v<=1200&&t>=1.8,x=caught?266:140+t*70
   mage(x-64,78,t);mage(x,78,t,ember);mage(266,9+36*p,t)

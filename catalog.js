@@ -431,22 +431,32 @@ const categories = [...new Map(terms.map((t) => [t.category[0], t.category])).va
 const original = new Map(terms.map((t) => [t.id, t]))
 const normalize = (s) => s.toLowerCase().replace(/[\s‐‑–—-]/g, '')
 function lookup(query) {
-  const q = normalize(query)
+  const searchText = (s) => normalize(s).replace(/[，,。.？！?!’']/g, '')
+  const q = searchText(query)
   if (q) {
     const pinned = new Set()
+    // A lesson question should surface its demos, even if the words aren't in a definition.
+    const chinese = /[\u4e00-\u9fff]/.test(q)
+    if (q.length >= (chinese ? 2 : 4)) {
+      for (const [zh, en, ids] of lessons) {
+        if ([zh, en].some((title) => searchText(title).includes(q))) {
+          for (const id of ids.split(' ')) pinned.add(id)
+        }
+      }
+    }
     for (const [words, ids] of aliases) {
-      if (words.split(' ').some((w) => normalize(w).includes(q) || q.includes(normalize(w))))
+      if (words.split(' ').some((w) => q.includes(normalize(w)) || (chinese && w.includes(q))))
         for (const id of ids.split(' ')) pinned.add(id)
     }
     const found = library.filter((t) =>
       [t.id, ...t.name, ...t.category, ...t.definition, ...(original.get(t.id)?.name || [])].some((s) =>
-        normalize(s).includes(q),
+        searchText(s).includes(q),
       ),
     )
-    const exact = found.filter((t) => [t.id, ...t.name].some((x) => normalize(x) === q))
+    const exact = found.filter((t) => [t.id, ...t.name].some((x) => searchText(x) === q))
     return [...new Set([...exact, ...[...pinned].map((id) => book.get(id)).filter(Boolean), ...found])]
   }
-  return library
+  return query.trim() ? [] : library
 }
 function summary(t) {
   if (!language && t.id === 'ttk') return '从第一发命中到目标倒下用了多久。'

@@ -58,31 +58,27 @@
     ctx.closePath();
   }
 
-  async function copyText(text) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      const area = document.createElement('textarea');
-      area.value = text;
-      area.setAttribute('readonly', '');
-      area.style.cssText = 'position:fixed;left:-9999px;opacity:0';
-      document.body.append(area);
-      area.select();
-      let ok = false;
-      try { ok = document.execCommand('copy'); } catch {}
-      area.remove();
-      return ok;
-    }
+  // Fallback selection must be inside the modal. The rest of the page is inert.
+  function selectLink(payload) {
+    const field = dialog.querySelector('input') || document.createElement('input');
+    field.readOnly = true;
+    field.setAttribute('aria-label', payload.en ? 'Term link' : '词条链接');
+    field.value = payload.url;
+    if (!field.isConnected) statusEl.after(field);
+    field.focus();
+    field.select();
+    return field;
   }
 
   async function renderCard(payload) {
     const en = payload.en;
-    statusEl.textContent = en ? 'Rendering…' : '正在生成…';
+    const pending = en ? 'Rendering…' : '正在生成…';
+    statusEl.textContent = pending;
     downloadBtn.disabled = true;
     nativeBtn.hidden = true;
     try { if (document.fonts?.ready) await document.fonts.ready; } catch {}
 
+    if (!dialog.open || payload !== active) return;
     const W = 1080;
     const PAD = 56;
     const CARD_X = PAD;
@@ -255,6 +251,7 @@
 
     try {
       const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      if (!dialog.open || payload !== active) return;
       if (blob && navigator.share && navigator.canShare) {
         const test = new File([blob], payload.fileName, { type: 'image/png' });
         if (navigator.canShare({ files: [test] })) nativeBtn.hidden = false;
@@ -262,7 +259,7 @@
     } catch {}
 
     downloadBtn.disabled = false;
-    statusEl.textContent = '';
+    if (statusEl.textContent === pending) statusEl.textContent = '';
   }
 
   downloadBtn.onclick = async () => {
@@ -300,12 +297,26 @@
   };
 
   copyBtn.onclick = async () => {
-    if (!active) return;
-    const ok = await copyText(active.url);
-    statusEl.textContent = ok
-      ? (active.en ? 'Link copied.' : '已复制词条链接。')
-      : (active.en ? 'Copy failed: ' : '复制失败，请手动复制：') + active.url;
-    if (ok) track('share_link_copy', { scope: 'result', result_id: active.id });
+    const payload = active;
+    if (!payload) return;
+    try {
+      await navigator.clipboard.writeText(payload.url);
+    } catch {
+      if (!dialog.open || payload !== active) return;
+      const field = selectLink(payload);
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch {}
+      if (!copied) {
+        statusEl.textContent = payload.en ? 'Copy the selected link manually.' : '请手动复制下方已选中的链接。';
+        field.scrollIntoView({ block: 'nearest' });
+        return;
+      }
+    }
+    if (!dialog.open || payload !== active) return;
+    dialog.querySelector('input')?.remove();
+    copyBtn.focus();
+    statusEl.textContent = payload.en ? 'Link copied.' : '已复制词条链接。';
+    track('share_link_copy', { scope: 'result', result_id: payload.id });
   };
 
   closeBtn.onclick = () => dialog.close();
@@ -316,6 +327,7 @@
       const url = `${CANONICAL}#${encodeURIComponent(payload.id)}`;
       const qrUrl = `${CANONICAL}?utm_source=share_card&utm_medium=qr#${encodeURIComponent(payload.id)}`;
       active = { ...payload, url, qrUrl, fileName: `game-terms-${payload.id}.png` };
+      dialog.querySelector('input')?.remove();
       titleEl.textContent = payload.en ? 'Share Term Card' : '分享词条卡片';
       downloadBtn.textContent = payload.en ? 'Download PNG' : '下载 PNG';
       nativeBtn.textContent = payload.en ? 'System Share' : '系统分享';
@@ -323,10 +335,13 @@
       closeBtn.setAttribute('aria-label', payload.en ? 'Close' : '关闭');
       if (!dialog.open) dialog.showModal();
       track('share_card_open', { scope: 'result', result_id: payload.id });
+      const current = active;
       try {
-        await renderCard(active);
+        await renderCard(current);
       } catch {
-        statusEl.textContent = (payload.en ? 'Preview failed. Link: ' : '生成失败，可直接复制链接：') + url;
+        if (!dialog.open || current !== active) return;
+        statusEl.textContent = payload.en ? 'Preview unavailable. Copy the link below.' : '预览生成失败，请复制下方的链接。';
+        selectLink(current);
         downloadBtn.disabled = true;
       }
     },

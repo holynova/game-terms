@@ -66,8 +66,8 @@ const lessons = [
     'telegraph active-frames hitbox hurtbox',
     '先看预警留了多少反应时间。|找出攻击真正生效的时段。|看武器能打到哪里。|比较角色身上哪些地方会受伤。',
     'Check the warning time.|Find the damaging frames.|Find the reach of the weapon.|Identify the vulnerable area.',
-    '逐步缩小受击框。找到同一招从命中变成擦过的位置。',
-    'Shrink the hurtbox until a hit becomes a near miss.',
+    '先把蓝色受击框调到 80 像素，确认命中。再逐步缩窄，对照原始画面，找出从命中变成擦过的临界点。',
+    'Set the blue hurtbox to 80 pixels and confirm the hit. Narrow it gradually and compare with the original to find when the spear misses.',
     'hurtbox',
   ],
   [

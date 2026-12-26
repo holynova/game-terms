@@ -421,9 +421,7 @@ time {
   text-align: left;
   font-weight: 400;
   color: var(--dim);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-wrap: balance;
   font-size: 14px;
   padding-left: 8px;
 }
@@ -554,6 +552,52 @@ time {
   color: var(--dim);
   font-size: 15px;
 }
+.compose .editor h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+  min-height: 24px;
+  font-size: 14px;
+  color: var(--dim);
+}
+.compose .item + h2 {
+  margin-top: 18px;
+}
+.compose .editor h2 button {
+  min-height: 32px;
+  padding-inline: 10px;
+  font-size: 13px;
+}
+.compose .clipPreview {
+  position: relative;
+  width: 22%;
+  min-height: 40px;
+  border-radius: 6px;
+  overflow: hidden;
+  color: white;
+  flex-shrink: 0;
+}
+.compose .clipPreview svg {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  padding: 5px;
+  background: #10131cba;
+  border-radius: 50%;
+}
+.compose .clipPreview:hover svg {
+  color: var(--accent);
+}
+.compose .cuts:has(:nth-child(5)) span {
+  font-size: 0;
+  min-width: 0;
+  height: 5px;
+}
+.compose .empty {
+  min-height: 146px;
+}
 .item {
   padding: 12px 9px;
   gap: 12px;
@@ -563,15 +607,16 @@ time {
   background: var(--tint);
   border-radius: 6px;
 }
-.item canvas {
-  width: 22%;
+.clipPreview canvas {
+  width: 100%;
   aspect-ratio: 1.56;
   object-fit: cover;
   border-radius: 4px;
 }
 .item .icon {
   flex: none;
-  width: 24px;
+  width: 34px;
+  height: 36px;
 }
 .stackInfo {
   flex: 1;
@@ -584,6 +629,29 @@ time {
   font-size: 12px;
   padding: 4px 0 0;
   gap: 8px;
+}
+.compose .item input[type='range'] {
+  height: 28px;
+}
+.compose .stackInfo label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 601px) {
+  .compose .item .tune {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 8px;
+  }
+  .compose .item .tune input {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 780px) and (max-height: 620px) {
+  .compose .output {
+    position: static;
+  }
 }
 .item output {
   font-size: 12px;
@@ -1203,9 +1271,6 @@ footer a:hover {
 .headline h1 {
   overflow-wrap: anywhere;
 }
-.item > canvas {
-  flex-shrink: 0;
-}
 .teaser strong {
   white-space: nowrap;
 }
@@ -1219,6 +1284,32 @@ footer a:hover {
   }
 }
 @media (max-width: 600px) {
+  :is(.gallery, .lesson) .tune {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0 10px;
+    padding: 8px 0 4px;
+  }
+  :is(.gallery, .lesson) .tune label {
+    max-width: none;
+    overflow-wrap: anywhere;
+  }
+  :is(.gallery, .lesson) .tune input[type='range'] {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    height: 44px;
+  }
+  :is(.gallery, .lesson) .tune input::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+  }
+  :is(.gallery, .lesson) .tune input::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+  }
+  :is(.gallery, .lesson) .switch {
+    min-height: 36px;
+  }
   .tiles .tile canvas {
     aspect-ratio: 2.2;
     object-fit: cover;
@@ -1360,6 +1451,9 @@ html {
 }
 .rail .search {
   width: 100%;
+}
+.rail .filterSummary {
+  display: none;
 }
 .rail .choices {
   display: block;
@@ -1600,9 +1694,6 @@ html {
     flex-direction: column;
     gap: 9px;
   }
-  .chooser {
-    flex-wrap: wrap;
-  }
 }
 @media (max-width: 780px) {
   .directory,
@@ -1647,6 +1738,37 @@ html {
     position: static;
     max-height: none;
     gap: 10px;
+  }
+  .rail .search input {
+    font-size: 16px;
+  }
+  .rail .filterSummary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .rail .filterSummary button {
+    min-height: 40px;
+    flex: none;
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+  .rail .filterSummary svg {
+    transform: rotate(90deg);
+  }
+  .rail .filterSummary [aria-expanded=true] {
+    background: var(--tint);
+    color: var(--accent);
+  }
+  .rail .filterSummary [aria-expanded=true] svg {
+    transform: rotate(-90deg);
+  }
+  .rail .filterSummary:has([aria-expanded=false]) + .choices {
+    display: none;
   }
   .rail .choices {
     display: grid;
@@ -1823,7 +1945,7 @@ html {
   .rail .choices button {
     font-size: 13px;
     gap: 3px;
-    min-height: 34px;
+    min-height: 44px;
     padding: 6px;
   }
 }

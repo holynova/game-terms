@@ -76,6 +76,10 @@ Frames.ready(() => {
     total = 0,
     previousTime = -1
   const storage = storageKey + '-composition-v1'
+  let beforePreset = null
+  const isPreset = () =>
+    items.length === initialMix.length &&
+    initialMix.every((id, i) => items[i] === id && values[id] === book.get(id).value)
   try {
     const saved = JSON.parse(localStorage.getItem(storage))
     if (Array.isArray(saved?.items)) {
@@ -84,11 +88,27 @@ Frames.ready(() => {
         const t = book.get(id)
         if (t && Number.isFinite(v) && v >= t.min && v <= t.max) values[id] = v
       }
+      const prior = saved.beforePreset
+      if (
+        isPreset() &&
+        Array.isArray(prior?.items) &&
+        prior.items.every((id) => book.has(id)) &&
+        initialMix.every((id) => {
+          const v = prior.values?.[id]
+          return Number.isFinite(v) && v >= book.get(id).min && v <= book.get(id).max
+        })
+      ) beforePreset = prior
     }
   } catch {}
   function save() {
+    // A new edit to the example ends undo. Never overwrite an unrelated term's settings.
+    if (beforePreset && !isPreset()) {
+      beforePreset = null
+      const undo = q('[data-act=undoPreset]')
+      if (undo) undo.outerHTML = presetButton()
+    }
     try {
-      localStorage.setItem(storage, JSON.stringify({ items, values }))
+      localStorage.setItem(storage, JSON.stringify({ items, values, beforePreset }))
     } catch {}
   }
   function btn(action, txt, cls = '', label = '', extra = '') {
@@ -152,7 +172,7 @@ Frames.ready(() => {
       ' ↗</a><a id="repoLink" target="_blank" rel="noopener noreferrer" href="' +
       repo +
       '">' +
-      tr('源代码', 'Source') + ' v0.9.0' +
+      tr('源代码', 'Source') + ' v0.10.0' +
       ' ↗</a></footer>'
     )
   }
@@ -203,10 +223,8 @@ Frames.ready(() => {
     return paths.find((p) => p.steps.includes(t))
   }
   function relevant(list) {
-    if (!query.trim()) return ''
-    const path =
-      paths.find((p) => p.question.some((s) => normalize(s).includes(normalize(query)))) || topicFor(list[0])
-    return path ? relatedLink(path) : ''
+    if (!query.trim() || !list.length) return ''
+    return relatedLink(topicFor(list[0]), list[0])
   }
   function relatedLink(path, term) {
     if (!path) return ''
@@ -227,7 +245,17 @@ Frames.ready(() => {
     if (filter === 'featured') return featured
     return byCategory.get(filter)
   }
-  function filters() {
+  function resultLabel(list) {
+    if (query.trim()) return tr('搜索结果', 'Results') + ' · ' + list.length
+    const label =
+      filter === 'all'
+        ? tr('全部词条', 'All terms')
+        : filter === 'featured'
+          ? tr('精选', 'Featured')
+          : categoryName(categories.find(([key]) => key === filter))
+    return label + ' · ' + list.length
+  }
+  function filters(list) {
     const option = (key, label, entries) => {
       const on = filter === key && !query.trim()
       return btn(
@@ -247,7 +275,17 @@ Frames.ready(() => {
         '</section>',
     )
     return (
-      '<nav class="choices" aria-label="' +
+      '<div class="filterSummary"><span role="status">' +
+      resultLabel(list) +
+      '</span>' +
+      btn(
+        'categories',
+        tr('分类', 'Categories') + ico('right', 14),
+        'soft',
+        '',
+        'aria-expanded="false" aria-controls="categoryOptions"',
+      ) +
+      '</div><nav class="choices" id="categoryOptions" aria-label="' +
       tr('术语分类', 'Categories') +
       '">' +
       option('all', tr('全部', 'All'), library) +
@@ -256,10 +294,8 @@ Frames.ready(() => {
       '</nav>'
     )
   }
-  function tiles() {
-    const list = results()
+  function tiles(list) {
     const lead = relevant(list)
-    if (!list.length && lead) return lead
     if (!list.length)
       return (
         '<div class="empty">' +
@@ -283,12 +319,13 @@ Frames.ready(() => {
     return lead + '<div class="tiles">' + list.map(card).join('') + '</div>'
   }
   function gallery() {
+    const list = results()
     return (
       '<main class="directory rail"><div class="chooser">' +
       searchBar() +
-      filters() +
+      filters(list) +
       '</div><div id="results">' +
-      tiles() +
+      tiles(list) +
       '</div>' +
       teaser() +
       '</main>'
@@ -410,12 +447,12 @@ Frames.ready(() => {
   }
 
   function searchBar() {
-    const placeholder = tr('搜术语或问题', 'Search terms or problems')
+    const placeholder = tr('搜术语或问题', 'Search all')
     return (
       '<label class="search">' +
       ico('search', 17) +
-      '<input type="search" id="search" aria-label="' +
-      placeholder +
+      '<input type="search" id="search" enterkeyhint="search" aria-label="' +
+      tr('搜索全部术语和问题', 'Search all terms and questions') +
       '" placeholder="' +
       placeholder +
       '" value="' +
@@ -428,7 +465,7 @@ Frames.ready(() => {
       label = yes ? tr('移出组合', 'Remove') : tr('加入组合', 'Add')
     return btn(
       'add:' + t.id,
-      ico(yes ? 'tick' : 'plus', 16) + (mini ? '' : yes ? tr('已加入', 'Added') : label),
+      ico(yes ? (mini ? 'tick' : 'close') : 'plus', 16) + (mini ? '' : label),
       (mini ? 'mini ' : 'secondary ') + (yes ? 'chosen' : ''),
       label + ' · ' + name(t),
       'aria-pressed="' + yes + '"',
@@ -438,14 +475,20 @@ Frames.ready(() => {
     return '<canvas data-thumb="' + t.id + '" width="576" height="240" aria-hidden="true"></canvas>'
   }
   function teaser() {
-    const labels = items.map((id) => name(book.get(id)))
+    const layers = items.filter((id) => book.get(id).featured).length
+    const clips = items.length - layers
+    const labels = [
+      isPreset() && tr('示例', 'Example'),
+      layers && tr(layers === 1 ? '1 项招式效果' : layers + ' 项叠加', layers + (layers === 1 ? ' effect' : ' effects')),
+      clips && tr(clips + ' 段独立演示', clips + (clips === 1 ? ' separate demo' : ' separate demos')),
+    ].filter(Boolean)
     return btn(
       'mix',
       ico('stack', 19) +
         '<strong>' +
         mixName() +
         '</strong><span>' +
-        (labels.join(' ＋ ') || tr('挑几个词试试', 'Pick a few terms')) +
+        (labels.join(' · ') || tr('挑几个词试试', 'Pick a few terms')) +
         '</span>' +
         ico('right', 16),
       'teaser',
@@ -577,14 +620,23 @@ Frames.ready(() => {
     )
   }
 
+  function presetButton() {
+    return beforePreset
+      ? btn('undoPreset', ico('replay', 15) + tr('撤销重置', 'Undo reset'), 'secondary chosen')
+      : btn('preset', ico('replay', 15) + tr('恢复示例', 'Reset'), 'soft')
+  }
   function composer() {
     const list = items.map((id) => book.get(id))
+    const layers = list.filter((t) => t.featured)
+    const clips = list.filter((t) => !t.featured)
     const row = (t) => {
       return (
         '<div class="item" data-part="' +
         t.id +
         '">' +
-        (t.featured ? sigil(t.slot) : thumb(t)) +
+        (t.featured
+          ? sigil(t.slot)
+          : btn('previewPart:' + t.id, thumb(t) + ico('play', 15), 'clipPreview', tr('播放', 'Play') + ' · ' + name(t))) +
         '<div class="stackInfo"><b>' +
         name(t) +
         '</b>' +
@@ -597,20 +649,26 @@ Frames.ready(() => {
     const spare = library.filter((t) => t.featured && !items.includes(t.id))
     return (
       '<main class="compose"><div class="comboHead"><h1>' +
-      sceneName(list) +
+      (list.length ? sceneName(list) : mixName()) +
       '</h1>' +
-      btn('preset', ico('replay', 15) + tr('恢复示例', 'Reset'), 'soft') +
+      presetButton() +
       (list.length ? promptBtn() : '') +
       '</div>' +
       '<div class="composeGrid"><div class="output">' +
       (list.length
         ? player()
-        : '<div class="empty">' + tr('选择术语开始组合', 'Choose a term to begin') + '</div>') +
+        : '<div class="empty">' + tr('组合是空的，选一个效果开始吧。', 'Choose an effect to start your mix.') +
+          btn('home', ico('grid', 16) + tr('去词典选词', 'Browse dictionary'), 'primary') + '</div>') +
       '<div class="cue"></div></div><div class="editor">' +
-      list.map(row).join('') +
+      (layers.length
+        ? '<h2>' + tr('同一招内叠加', 'Effects in one strike') +
+          (clips.length ? btn('previewPart:' + layers[0].id, ico('play', 13) + tr('播放', 'Play'), 'soft') : '') +
+          '</h2>' + layers.map(row).join('')
+        : '') +
+      (clips.length ? '<h2>' + tr('独立演示，依次播放', 'Separate demos in sequence') + '</h2>' + clips.map(row).join('') : '') +
       '<div class="spare">' +
       spare.map((t) => btn('add:' + t.id, ico('plus', 14) + name(t), 'soft')).join('') +
-      btn('home', ico('grid', 14) + tr('去选词', 'Browse'), 'soft') +
+      (list.length ? btn('home', ico('grid', 14) + tr('去选词', 'Browse'), 'soft') : '') +
       '</div></div></div></main>'
     )
   }
@@ -766,6 +824,7 @@ Frames.ready(() => {
     window.scrollTo(0, scroll)
   }
   function route() {
+    many('dialog[open]').forEach((dialog) => dialog.close())
     const focusedStep = document.activeElement.closest('.steps a')
     cycle = 0
     if (view === 'grid') {
@@ -795,11 +854,6 @@ Frames.ready(() => {
           : 'grid'
     clock = selected && reduced.matches ? thumbTime(selected) : 0
     paused = reduced.matches
-    if (view === 'grid' && id === 'start') {
-      query = ''
-      filter = 'all'
-      gridScroll = 0
-    }
     render(view === 'grid' ? gridScroll : 0)
     if (focusedStep && lesson) q('.steps [aria-current]')?.focus({ preventScroll: true })
     if (view === 'grid') q('.choices').scrollTop = id === 'start' ? 0 : railScroll
@@ -827,16 +881,21 @@ Frames.ready(() => {
       items.sort((a, b) => (priority.indexOf(a) + 1 || 99) - (priority.indexOf(b) + 1 || 99))
     }
     save()
+    const t = book.get(id)
+    const added = items.includes(id)
+    const addedText = t.featured ? tr('已加入招式', 'Added to strike') : tr('已加入独立演示', 'Added as a separate demo')
+    notify(added ? addedText : tr('已移出组合', 'Removed from mix'))
     if (view === 'mix') {
       clock = 0
       render(scrollY)
       return
     }
-    const t = book.get(id)
-    q('[data-act="add:' + id + '"]').outerHTML = addBtn(t, view === 'grid')
+    const selector = '[data-act="add:' + id + '"]'
+    const focused = q(selector) === document.activeElement
+    q(selector).outerHTML = addBtn(t, view === 'grid')
+    if (focused) q(selector).focus({ preventScroll: true })
     q('.amount').textContent = items.length
     q('.teaser').outerHTML = teaser()
-    notify(items.includes(id) ? tr('已加入组合', 'Added') : tr('已移出组合', 'Removed'))
   }
   function notify(text) {
     const el = q('#toast')
@@ -849,6 +908,7 @@ Frames.ready(() => {
     const mix = view === 'mix'
     const list = mix ? items.map((id) => book.get(id)) : [selected]
     const el = q('#prompt'),
+      previous = el.querySelector('textarea'),
       title = tr('提示词', 'Prompt')
     window.fx.stop()
     el.innerHTML =
@@ -863,20 +923,25 @@ Frames.ready(() => {
       '"></textarea>' +
       btn('copy', ico('copy', 16) + tr('复制', 'Copy'), 'primary')
     el.setAttribute('aria-labelledby', 'prompt-title')
-    q('textarea').value = makePrompt(list, values, mix)
+    // Keep an interrupted edit only when the source terms, settings and language still match.
+    const input = el.querySelector('textarea')
+    input.defaultValue = makePrompt(list, values, mix)
+    if (previous?.defaultValue === input.defaultValue && previous.value.trim()) input.value = previous.value
     el.showModal()
   }
   async function copyPrompt() {
-    const el = q('textarea')
+    const el = q('#prompt textarea')
     try {
       await navigator.clipboard.writeText(el.value)
     } catch {
+      if (!el.closest('dialog[open]')) return
       el.select()
       if (!document.execCommand('copy')) {
         q('[data-act=copy]').textContent = tr('请手动复制', 'Copy manually')
         return
       }
     }
+    if (!el.closest('dialog[open]')) return
     q('#prompt').close()
     notify(tr('已复制', 'Copied'))
   }
@@ -900,14 +965,28 @@ Frames.ready(() => {
     })
   }
   function setFilter(key) {
-    const position = q('.choices')?.scrollTop || 0
+    const position = key === 'all' ? 0 : q('.choices').scrollTop
     query = ''
     filter = key
     render()
     q('.choices').scrollTop = position
-    q('.choices .current')?.focus({ preventScroll: true })
+    const toggle = q('[data-act=categories]')
+    const target = toggle.offsetWidth ? toggle : q('.choices .current')
+    target.focus({ preventScroll: true })
   }
   document.addEventListener('click', (e) => {
+    // Only an explicit home action clears the directory. Back can also land on #start.
+    if (e.target.closest('.brand') && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+      if (view === 'grid') {
+        e.preventDefault()
+        setFilter('all')
+      } else {
+        query = ''
+        filter = 'all'
+        gridScroll = railScroll = 0
+      }
+      return
+    }
     if (e.target.closest('.syllabus a[aria-current]')) {
       q('.learning').classList.remove('choosing')
       q('[data-act=topics]').setAttribute('aria-expanded', 'false')
@@ -917,7 +996,7 @@ Frames.ready(() => {
     const [act, id] = button.dataset.act.split(':')
     switch (act) {
       case 'home':
-        if (view === 'grid') go('start')
+        if (view === 'grid') setFilter('all')
         else go('terms')
         break
       case 'learn':
@@ -952,6 +1031,9 @@ Frames.ready(() => {
         } catch {}
         render(scrollY)
         break
+      case 'categories':
+        button.setAttribute('aria-expanded', button.getAttribute('aria-expanded') !== 'true')
+        break
       case 'filter':
         setFilter(id)
         break
@@ -978,16 +1060,47 @@ Frames.ready(() => {
       case 'compare':
         compare = !compare
         render(scrollY)
+        q('[data-act=compare]').focus({ preventScroll: true })
         break
       case 'add':
         toggle(id)
         break
+      case 'previewPart': {
+        const index = parts.findIndex((part) => part.ids.includes(id))
+        if (index < 0) break
+        clock = parts.slice(0, index).reduce((sum, part) => sum + part.seconds, 0.001)
+        playback(true)
+        paint()
+        q('.output').scrollIntoView({ block: 'nearest' })
+        break
+      }
       case 'preset':
+        if (isPreset()) {
+          notify(tr('当前已是示例组合', 'Already using the example'))
+          break
+        }
+        beforePreset = {
+          items: items.slice(),
+          values: Object.fromEntries(initialMix.map((id) => [id, values[id]])),
+        }
         items = initialMix.slice()
         for (const key of items) values[key] = book.get(key).value
         clock = 0
         save()
         render()
+        q('[data-act=undoPreset]').focus({ preventScroll: true })
+        notify(tr('已恢复示例，编辑前可撤销', 'Example restored. Undo before editing.'))
+        break
+      case 'undoPreset':
+        if (!beforePreset) break
+        items = beforePreset.items
+        for (const key of initialMix) values[key] = beforePreset.values[key]
+        beforePreset = null
+        clock = 0
+        save()
+        render()
+        q('[data-act=preset]').focus({ preventScroll: true })
+        notify(tr('已还原组合和参数', 'Mix and settings restored'))
         break
       case 'share':
         share()
@@ -1019,7 +1132,10 @@ Frames.ready(() => {
         chosen.setAttribute('aria-pressed', 'true')
       }
       window.scrollTo(0, 0)
-      q('#results').innerHTML = tiles()
+      const list = results()
+      q('[data-act=categories]').setAttribute('aria-expanded', 'false')
+      q('.filterSummary [role=status]').textContent = resultLabel(list)
+      q('#results').innerHTML = tiles(list)
       showThumbs()
       return
     }
@@ -1055,6 +1171,16 @@ Frames.ready(() => {
     if (document.hidden) window.fx.stop()
   })
   document.addEventListener('keydown', (e) => {
+    if (e.target.id === 'search' && e.key === 'Enter' && !e.isComposing) e.target.blur()
+    if (e.key === 'Escape' && e.target.closest('.chooser')) {
+      const toggle = q('[data-act=categories][aria-expanded=true]')
+      if (toggle) {
+        toggle.setAttribute('aria-expanded', 'false')
+        toggle.focus()
+        e.preventDefault()
+        return
+      }
+    }
     if (
       q('dialog[open]') ||
       view === 'studio' ||
