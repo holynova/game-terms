@@ -1,4 +1,4 @@
-Frames.ready(() => {
+;(() => {
   const icons = {
     play: '<path d="M6 4v16l14-8z" fill="currentColor"/>',
     pause: '<path d="M8 5v14m8-14v14" stroke-width="4"/>',
@@ -130,7 +130,7 @@ Frames.ready(() => {
   function brand() {
     return (
       '<a class="brand" href="#start">' +
-      '<canvas width="92" height="80" id="cat"></canvas>' +
+      '<canvas width="23" height="20" id="cat"></canvas>' +
       '<b>' +
       siteName() +
       '</b></a>'
@@ -172,7 +172,7 @@ Frames.ready(() => {
       ' ↗</a><a id="repoLink" target="_blank" rel="noopener noreferrer" href="' +
       repo +
       '">' +
-      tr('源代码', 'Source') + ' v0.10.0' +
+      tr('源代码', 'Source') + ' v0.10.1' +
       ' ↗</a></footer>'
     )
   }
@@ -1205,4 +1205,4 @@ Frames.ready(() => {
   window.addEventListener('hashchange', route)
   route()
   requestAnimationFrame(loop)
-})
+})()

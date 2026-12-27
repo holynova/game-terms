@@ -132,7 +132,7 @@ output,
 #cat {
   width: 35px;
   height: auto;
-  image-rendering: auto;
+  image-rendering: pixelated;
 }
 .brand,
 .lang,
